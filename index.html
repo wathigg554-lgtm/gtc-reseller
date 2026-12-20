@@ -119,22 +119,18 @@
     }
     .voucher-card {
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px;
-    }
-    .voucher-code {
-      font-family: monospace; font-size: 18px; font-weight: 800; color: var(--gold);
-      background: #1e293b; padding: 8px; border-radius: 8px; text-align: center; margin: 6px 0;
-      letter-spacing: 1px; user-select: all;
+      padding: 12px; margin-bottom: 12px;
     }
     .voucher-list-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;
     }
     .voucher-mini {
-      background: #0f172a; border: 1px solid var(--gold); border-radius: 8px;
+      background: #1e293b; border: 1px solid rgba(212,175,55,0.6); border-radius: 8px;
       padding: 8px; text-align: center; font-family: monospace; font-size: 15px; font-weight: 800; color: var(--gold);
+      user-select: all;
     }
     .actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .actions-row .btn { flex: 1; min-width: 100px; margin-top: 6px; padding: 10px 8px; font-size: 12px; }
+    .actions-row .btn { flex: 1; min-width: 90px; margin-top: 6px; padding: 10px 8px; font-size: 12px; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 9999;
@@ -166,7 +162,7 @@
   <header>
     <div class="brand">
       <h1>GTC Network</h1>
-      <span>تطبيق الموزعين • الإصدار v9</span>
+      <span>تطبيق الموزعين • الإصدار v10</span>
     </div>
     <div id="connStatus" class="status-badge">متصل</div>
   </header>
@@ -180,7 +176,7 @@
       <label>كلمة المرور</label>
       <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" />
       <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
-      <div class="ver-tag">GTC Network Reseller App • v9</div>
+      <div class="ver-tag">GTC Network Reseller App • v10</div>
     </div>
 
     <!-- Main App View -->
@@ -245,7 +241,7 @@
       <div id="tab-history" class="hidden">
         <div class="card">
           <div class="card-title">
-            <span>سجل الكروت المسحوبة</span>
+            <span>سجل الكروت المسحوبة (مجمّعة)</span>
             <button type="button" class="copy-pill" onclick="exportAllHistoryPDF()">تصدير السجل PDF</button>
           </div>
           <div id="historyList">لا توجد عمليات مسجلة بعد.</div>
@@ -253,7 +249,7 @@
       </div>
 
       <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
-      <div class="ver-tag">GTC Network • الإصدار v9 (تحديد الكمية + حفظ PDF + تحديث تلقائي)</div>
+      <div class="ver-tag">GTC Network • الإصدار v10 (سجل مجمّع + تحديد الكمية + حفظ PDF + تحديث تلقائي)</div>
     </div>
   </div>
 
@@ -294,7 +290,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const APP_VERSION = 9;
+    const APP_VERSION = 10;
     const ADMIN_WA = "249911603582";
 
     const firebaseConfig = {
@@ -515,20 +511,27 @@
       if (localHistory.length === 0) {
         histEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>لا توجد عمليات مسحوبة في هذا الجهاز بعد.</p>";
       } else {
-        histEl.innerHTML = localHistory.slice(0, 30).map((item, idx) => `
-          <div class="voucher-card">
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;">
-              <span>${item.pkgName}</span>
-              <span>${item.time}</span>
+        histEl.innerHTML = localHistory.slice(0, 50).map((item) => {
+          const codes = Array.isArray(item.codes) ? item.codes : (item.code ? [item.code] : []);
+          const safePkg = String(item.pkgName || "باقة").replace(/'/g, "\\'");
+          const codesJson = JSON.stringify(codes).replace(/"/g, "&quot;");
+          return `
+            <div class="voucher-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94a3b8;margin-bottom:8px;border-bottom:1px solid #1e293b;padding-bottom:6px;">
+                <strong style="color:var(--gold);font-size:13px;">${item.pkgName} (${codes.length} كرت)</strong>
+                <span>${item.time}</span>
+              </div>
+              <div class="voucher-list-grid">
+                ${codes.map(c => `<div class="voucher-mini">${c}</div>`).join("")}
+              </div>
+              <div class="actions-row">
+                <button type="button" class="btn btn-outline" onclick='copyText(${codesJson}.join("\\n"))'>نسخ الكل</button>
+                <button type="button" class="btn btn-whatsapp" onclick='shareBatchWA(${codesJson}, "${safePkg}")'>واتساب</button>
+                <button type="button" class="btn btn-blue" onclick='exportVouchersPDF(${codesJson}, "${safePkg}")'>حفظ PDF</button>
+              </div>
             </div>
-            <div class="voucher-code">${item.code}</div>
-            <div class="actions-row">
-              <button type="button" class="btn btn-outline" onclick="copyText('${item.code}')">نسخ</button>
-              <button type="button" class="btn btn-whatsapp" onclick="shareBatchWA(['${item.code}'],'${item.pkgName}')">واتساب</button>
-              <button type="button" class="btn btn-blue" onclick="exportVouchersPDF(['${item.code}'],'${item.pkgName}')">PDF</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
     }
 
@@ -588,10 +591,8 @@
           lastDrawnPkg = drawnPkgName;
 
           const nowStr = new Date().toLocaleString("ar-SD");
-          drawnCodes.forEach(c => {
-            localHistory.unshift({ code: c, pkgName: drawnPkgName, time: nowStr });
-          });
-          localStorage.setItem("gtc_reseller_history", JSON.stringify(localHistory.slice(0, 100)));
+          localHistory.unshift({ codes: drawnCodes, pkgName: drawnPkgName, time: nowStr });
+          localStorage.setItem("gtc_reseller_history", JSON.stringify(localHistory.slice(0, 60)));
 
           document.getElementById("lastBatchCount").textContent = drawnCodes.length;
           document.getElementById("lastBatchPkgName").textContent = drawnPkgName;
@@ -701,7 +702,11 @@
 
     function exportAllHistoryPDF() {
       if (!localHistory.length) return showToast("السجل فارغ حالياً");
-      const codes = localHistory.slice(0, 60).map(i => i.code);
+      const codes = [];
+      localHistory.slice(0, 30).forEach(item => {
+        if (Array.isArray(item.codes)) codes.push(...item.codes);
+        else if (item.code) codes.push(item.code);
+      });
       exportVouchersPDF(codes, "GTC History");
     }
 
