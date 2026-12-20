@@ -503,7 +503,7 @@
         listEl.innerHTML = pkgs.map(pkg => {
           let stockCount = 0;
           batches.forEach(b => {
-            if ((b.profile && pkg.profile && b.profile === pkg.profile) || b.packageName === pkg.name || b.packageId === pkg.id) {
+            if (String(b.packageId) === String(pkg.id)) {
               stockCount += Array.isArray(b.codes) ? b.codes.length : 0;
             }
           });
@@ -565,6 +565,7 @@
       }
 
       histEl.innerHTML = filtered.slice(0, 50).map((item) => {
+        const origIdx = source.indexOf(item);
         const codes = Array.isArray(item.codes) ? item.codes : (item.code ? [item.code] : []);
         const safePkg = String(item.pkgName || "باقة").replace(/'/g, "\\'");
         const codesJson = JSON.stringify(codes).replace(/"/g, "&quot;");
@@ -583,6 +584,7 @@
               <button type="button" class="btn btn-blue" onclick='exportVouchersPDF(${codesJson}, "${safePkg}")'>حفظ PDF</button>
               <button type="button" class="btn btn-gold" onclick='printThermal(${codesJson}, "${safePkg}")'>طباعة حرارية</button>
             </div>
+            <button type="button" class="btn btn-danger" style="margin-top:8px;padding:8px;font-size:12px;" onclick="deleteHistoryBatch(${origIdx})">حذف الدفعة من السجل</button>
           </div>
         `;
       }).join("");
@@ -631,7 +633,7 @@
 
           for (let i = 0; i < batches.length && remaining > 0; i++) {
             const b = batches[i];
-            const matches = (b.profile && pkg.profile && b.profile === pkg.profile) || b.packageName === pkg.name || b.packageId === pkg.id;
+            const matches = String(b.packageId) === String(pkg.id);
             if (matches && Array.isArray(b.codes) && b.codes.length > 0) {
               const take = Math.min(remaining, b.codes.length);
               const taken = b.codes.splice(0, take);
@@ -818,6 +820,39 @@
         else if (item.code) codes.push(item.code);
       });
       exportVouchersPDF(codes, "GTC History");
+    }
+
+    async function deleteHistoryBatch(idx) {
+      if (!confirm("هل تريد حذف هذه الدفعة من السجل نهائياً؟")) return;
+      const source = getActiveHistory();
+      if (idx < 0 || idx >= source.length) return;
+      const target = source[idx];
+
+      // حذف من السجل المحلي
+      localHistory = localHistory.filter(it => !(it.time === target.time && it.pkgName === target.pkgName));
+      localStorage.setItem("gtc_reseller_history", JSON.stringify(localHistory));
+
+      // حذف من السحابة إن كان مسجلاً
+      if (currentReseller && cloudState && cloudState.resellerHistories) {
+        try {
+          const rKey = String(currentReseller.id);
+          await db.runTransaction(async (tx) => {
+            const snap = await tx.get(stateRef);
+            if (!snap.exists) return;
+            const data = snap.data();
+            const histories = data.resellerHistories ? JSON.parse(JSON.stringify(data.resellerHistories)) : {};
+            if (Array.isArray(histories[rKey])) {
+              histories[rKey] = histories[rKey].filter(it => !(it.time === target.time && it.pkgName === target.pkgName));
+              tx.update(stateRef, { resellerHistories: histories });
+            }
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      showToast("تم حذف الدفعة من السجل");
+      renderHistory();
     }
 
     renderAll();
