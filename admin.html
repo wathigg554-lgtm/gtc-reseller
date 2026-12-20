@@ -15,7 +15,9 @@
       --muted: #94a3b8;
       --green: #22c55e;
       --red: #ef4444;
+      --amber: #f59e0b;
       --blue: #3b82f6;
+      --whatsapp: #25d366;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 50px; }
@@ -38,12 +40,14 @@
     }
     .status-badge.online { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34, 197, 94, 0.3); }
     .status-badge.offline { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
-    .container { max-width: 560px; margin: 0 auto; padding: 14px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .container { max-width: 580px; margin: 0 auto; padding: 14px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+    }
     .tab {
-      flex: 1; padding: 10px 6px; text-align: center; border-radius: 10px;
+      padding: 10px 4px; text-align: center; border-radius: 10px;
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      font-size: 13px; font-weight: 700; cursor: pointer;
+      font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .tab.active { background: var(--gold); color: #0b1120; border-color: var(--gold); }
     .card {
@@ -53,7 +57,7 @@
     }
     .card-title {
       font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
     input, select, textarea {
@@ -61,7 +65,7 @@
       background: #0f172a; border: 1px solid var(--border); color: var(--text); font-size: 14px; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--gold); }
-    textarea { min-height: 120px; font-family: monospace; direction: ltr; text-align: left; }
+    textarea { min-height: 115px; font-family: monospace; direction: ltr; text-align: left; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn {
       width: 100%; padding: 12px; border: none; border-radius: 10px;
@@ -73,6 +77,8 @@
     .btn-gold { background: var(--gold); color: #0b1120; }
     .btn-green { background: var(--green); color: #052e16; }
     .btn-blue { background: var(--blue); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #052e16; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: var(--red); }
     .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin-top: 0; }
     .copy-pill {
@@ -81,10 +87,18 @@
     }
     .list-item {
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
+    .list-item.low-stock { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+    .list-item.out-stock { border-color: var(--red); background: rgba(239, 68, 68, 0.08); }
     .list-item h4 { font-size: 14px; margin-bottom: 4px; }
     .list-item p { font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+    .badge-amber { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-red { background: rgba(239,68,68,0.18); color: #fca5a5; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .hidden { display: none !important; }
     .import-box {
@@ -95,9 +109,7 @@
       margin-top: 12px; background: #0f172a; border: 1px solid var(--border);
       border-radius: 10px; overflow: hidden; height: 24px; position: relative;
     }
-    .progress-bar {
-      height: 100%; background: var(--green); width: 0%; transition: width 0.25s;
-    }
+    .progress-bar { height: 100%; background: var(--green); width: 0%; transition: width 0.25s; }
     .progress-text {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000;
@@ -112,6 +124,17 @@
       background: rgba(239,68,68,0.12); border: 1px solid var(--red); color: #fecaca;
       padding: 10px; border-radius: 10px; font-size: 12px; margin-bottom: 12px; line-height: 1.6;
     }
+    .lock-screen {
+      max-width: 380px; margin: 40px auto; text-align: center;
+    }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text);
+    }
+    .checkbox-row input { width: auto; }
+    .search-result {
+      margin-top: 10px; padding: 10px; border-radius: 10px; font-size: 13px;
+      background: #0f172a; border: 1px solid var(--border); line-height: 1.6;
+    }
   </style>
 </head>
 <body>
@@ -119,7 +142,7 @@
 <header>
   <div class="brand">
     <h1>GtC wathig</h1>
-    <span>لوحة الإدارة • الرفع التلقائي على دفعات</span>
+    <span>لوحة الإدارة الشاملة • v2</span>
   </div>
   <div id="connStatus" class="status-badge">جاري الاتصال...</div>
 </header>
@@ -127,117 +150,180 @@
 <div class="container">
   <div id="errorBanner" class="err-box hidden"></div>
 
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('upload', this)">رفع الكروت</div>
-    <div class="tab" onclick="switchTab('resellers', this)">الموزعين</div>
-    <div class="tab" onclick="switchTab('packages', this)">الباقات</div>
+  <!-- شاشة الحماية برمز PIN -->
+  <div id="lockScreen" class="card lock-screen">
+    <div style="font-size:34px;margin-bottom:8px;">🔒</div>
+    <h2 style="color:var(--gold);font-size:18px;margin-bottom:6px;">دخول لوحة الإدارة</h2>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">أدخل رمز المرور للمتابعة (الافتراضي: 1234)</p>
+    <input type="password" id="pinInput" placeholder="أدخل رمز المرور" style="text-align:center;font-size:18px;letter-spacing:4px;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+    <button type="button" class="btn btn-gold" onclick="unlockAdmin()">دخول</button>
   </div>
 
-  <!-- Tab: Upload -->
-  <div id="tab-upload">
-    <div class="card">
-      <div class="card-title">
-        <span>إضافة كروت إلى المخزون السحابي</span>
-        <button type="button" class="copy-pill" onclick="refreshData()">تحديث ↻</button>
+  <!-- المحتوى الرئيسي -->
+  <div id="adminApp" class="hidden">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('upload', this)">الكروت</div>
+      <div class="tab" onclick="switchTab('resellers', this)">الموزعين</div>
+      <div class="tab" onclick="switchTab('packages', this)">الباقات</div>
+      <div class="tab" onclick="switchTab('tools', this)">أدوات</div>
+    </div>
+
+    <!-- تبويب: رفع الكروت والمخزون -->
+    <div id="tab-upload">
+      <div class="card">
+        <div class="card-title">
+          <span>إضافة كروت إلى المخزون السحابي</span>
+          <button type="button" class="copy-pill" onclick="refreshData()">تحديث ↻</button>
+        </div>
+
+        <label>اختر الباقة</label>
+        <select id="uploadPkgSelect"></select>
+
+        <div class="import-box">
+          <label style="margin-top:0;color:var(--gold);">استيراد ملف كامل (PDF نصي أو TXT أو CSV)</label>
+          <input type="file" id="importFile" accept=".txt,.csv,.pdf" onchange="handleFileImport(this)" />
+          <div class="grid-2">
+            <div>
+              <label>أقل طول للكرت من PDF</label>
+              <input type="number" id="minCodeLen" value="6" min="3" max="20" />
+            </div>
+            <div>
+              <label>حجم الدفعة التلقائية</label>
+              <input type="number" id="chunkSize" value="25" min="5" max="100" />
+            </div>
+          </div>
+        </div>
+
+        <label>أكواد الكروت الجاهزة للحفظ (كرت في كل سطر)</label>
+        <textarea id="codesInput" placeholder="12345678&#10;87654321&#10;11223344" oninput="updateReadyCount()"></textarea>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+          عدد الكروت الجاهزة: <strong id="readyCount" style="color:var(--gold);">0</strong>
+        </div>
+
+        <button type="button" id="saveBtn" class="btn btn-green" onclick="uploadInChunks()">+ حفظ الكروت في المخزون السحابي</button>
+
+        <div id="progressWrap" class="progress-wrap hidden">
+          <div id="progressBar" class="progress-bar"></div>
+          <div id="progressText" class="progress-text">0%</div>
+        </div>
       </div>
 
-      <label>اختر الباقة</label>
-      <select id="uploadPkgSelect"></select>
+      <div class="card">
+        <div class="card-title">
+          <span>رصيد المخزون وتنبيهات النقص</span>
+          <button type="button" class="copy-pill" onclick="cleanEmptyBatches()">تنظيف الفارغ</button>
+        </div>
+        <div id="stockSummary">جاري التحميل...</div>
+      </div>
+    </div>
 
-      <div class="import-box">
-        <label style="margin-top:0;color:var(--gold);">استيراد ملف كامل (PDF نصي أو TXT أو CSV)</label>
-        <input type="file" id="importFile" accept=".txt,.csv,.pdf" onchange="handleFileImport(this)" />
+    <!-- تبويب: الموزعين وسجل الشحن -->
+    <div id="tab-resellers" class="hidden">
+      <div class="card">
+        <div class="card-title">إضافة موزع جديد</div>
         <div class="grid-2">
           <div>
-            <label>أقل طول للكرت من PDF</label>
-            <input type="number" id="minCodeLen" value="6" min="3" max="20" />
+            <label>اسم الموزع</label>
+            <input type="text" id="newResName" placeholder="مثال: خالد عماد" />
           </div>
           <div>
-            <label>حجم الدفعة التلقائية</label>
-            <input type="number" id="chunkSize" value="25" min="5" max="100" />
+            <label>كلمة المرور</label>
+            <input type="text" id="newResPass" placeholder="مثال: 1234" />
           </div>
         </div>
+        <label>الرصيد الافتتاحي (ج.س)</label>
+        <input type="number" id="newResBal" value="0" />
+        <button type="button" class="btn btn-gold" onclick="addReseller()">+ إضافة الموزع</button>
       </div>
 
-      <label>أكواد الكروت الجاهزة للحفظ (كرت في كل سطر — يمكنك التعديل قبل الحفظ)</label>
-      <textarea id="codesInput" placeholder="12345678&#10;87654321&#10;11223344" oninput="updateReadyCount()"></textarea>
-      <div style="font-size:12px;color:var(--muted);margin-top:6px;">
-        عدد الكروت الجاهزة: <strong id="readyCount" style="color:var(--gold);">0</strong>
+      <div class="card">
+        <div class="card-title">قائمة الموزعين والأرصدة</div>
+        <div id="resellersList">جاري التحميل...</div>
       </div>
 
-      <button type="button" id="saveBtn" class="btn btn-green" onclick="uploadInChunks()">+ حفظ الكروت في المخزون السحابي</button>
-
-      <div id="progressWrap" class="progress-wrap hidden">
-        <div id="progressBar" class="progress-bar"></div>
-        <div id="progressText" class="progress-text">0%</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">رصيد المخزون المتاح حسب الباقة</div>
-      <div id="stockSummary">جاري التحميل...</div>
-    </div>
-  </div>
-
-  <!-- Tab: Resellers -->
-  <div id="tab-resellers" class="hidden">
-    <div class="card">
-      <div class="card-title">إضافة موزع جديد</div>
-      <div class="grid-2">
-        <div>
-          <label>اسم الموزع</label>
-          <input type="text" id="newResName" placeholder="مثال: خالد عماد" />
+      <div class="card">
+        <div class="card-title">
+          <span>سجل الشحن والعمليات</span>
+          <button type="button" class="copy-pill" onclick="shareTopupLogWA()">إرسال واتساب</button>
         </div>
-        <div>
-          <label>كلمة المرور</label>
-          <input type="text" id="newResPass" placeholder="مثال: 1234" />
-        </div>
+        <div id="topupLogList">لا توجد عمليات شحن مسجلة بعد.</div>
       </div>
-      <label>الرصيد الافتتاحي (ج.س)</label>
-      <input type="number" id="newResBal" value="0" />
-      <button type="button" class="btn btn-gold" onclick="addReseller()">+ إضافة الموزع</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">قائمة الموزعين</div>
-      <div id="resellersList">جاري التحميل...</div>
-    </div>
-  </div>
-
-  <!-- Tab: Packages -->
-  <div id="tab-packages" class="hidden">
-    <div class="card">
-      <div class="card-title">إضافة باقة جديدة</div>
-      <label>اسم الباقة</label>
-      <input type="text" id="newPkgName" placeholder="مثال: 10 قيقا اسبوع" />
-      <div class="grid-2">
-        <div>
-          <label>السعر (ج.س)</label>
-          <input type="number" id="newPkgPrice" placeholder="10000" />
+    <!-- تبويب: الباقات -->
+    <div id="tab-packages" class="hidden">
+      <div class="card">
+        <div class="card-title">إضافة باقة جديدة</div>
+        <label>اسم الباقة</label>
+        <input type="text" id="newPkgName" placeholder="مثال: 10 قيقا اسبوع" />
+        <div class="grid-2">
+          <div>
+            <label>السعر (ج.س)</label>
+            <input type="number" id="newPkgPrice" placeholder="10000" />
+          </div>
+          <div>
+            <label>المدة</label>
+            <input type="text" id="newPkgDur" placeholder="7 أيام" />
+          </div>
         </div>
-        <div>
-          <label>المدة</label>
-          <input type="text" id="newPkgDur" placeholder="7 أيام" />
-        </div>
+        <label>اسم البروفايل في المايكروتيك (Profile)</label>
+        <input type="text" id="newPkgProfile" placeholder="default" />
+        <button type="button" class="btn btn-gold" onclick="addPackage()">+ حفظ الباقة</button>
       </div>
-      <label>اسم البروفايل في المايكروتيك (Profile)</label>
-      <input type="text" id="newPkgProfile" placeholder="default" />
-      <button type="button" class="btn btn-gold" onclick="addPackage()">+ حفظ الباقة</button>
+
+      <div class="card">
+        <div class="card-title">الباقات الحالية</div>
+        <div id="packagesList">جاري التحميل...</div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">الباقات الحالية</div>
-      <div id="packagesList">جاري التحميل...</div>
+    <!-- تبويب: أدوات البحث والتحديث والأمان -->
+    <div id="tab-tools" class="hidden">
+      <!-- البحث عن كرت -->
+      <div class="card">
+        <div class="card-title">🔍 البحث عن كرت في المخزون</div>
+        <input type="text" id="searchCodeInput" placeholder="أدخل رقم الكرت للبحث..." />
+        <button type="button" class="btn btn-blue" onclick="searchVoucherCode()">بحث</button>
+        <div id="searchResult" class="search-result hidden"></div>
+      </div>
+
+      <!-- إدارة تحديث تطبيق الموزعين -->
+      <div class="card">
+        <div class="card-title">🚀 إدارة تحديثات تطبيق الموزعين</div>
+        <div class="grid-2">
+          <div>
+            <label>أحدث رقم إصدار (مثال: 11)</label>
+            <input type="number" id="cfgLatestVer" placeholder="10" />
+          </div>
+          <div>
+            <label>حد تنبيه نقص المخزون</label>
+            <input type="number" id="cfgLowStock" value="10" min="1" />
+          </div>
+        </div>
+        <label>رابط تحميل التحديث (APK أو رابط GitHub)</label>
+        <input type="text" id="cfgUpdateUrl" placeholder="https://..." dir="ltr" style="text-align:left;" />
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfgForceUpdate" />
+          <span>تحديث إجباري (يمنع المتابعة قبل التحديث)</span>
+        </label>
+        <button type="button" class="btn btn-gold" onclick="saveUpdateSettings()">حفظ إعدادات التحديث</button>
+      </div>
+
+      <!-- تغيير رمز مرور الإدارة -->
+      <div class="card">
+        <div class="card-title">🔐 تغيير رمز مرور لوحة الإدارة</div>
+        <input type="password" id="newAdminPin" placeholder="أدخل رمز المرور الجديد" />
+        <button type="button" class="btn btn-green" onclick="changeAdminPin()">حفظ الرمز الجديد</button>
+        <button type="button" class="btn btn-danger" onclick="lockAdmin()">قفل اللوحة الآن</button>
+      </div>
     </div>
   </div>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 
-<!-- Firebase Compat SDK (مطابق لتطبيق الموزعين index.html) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<!-- PDF.js لقراءة ملفات PDF النصية -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
@@ -250,7 +336,19 @@
   const db = firebase.firestore();
   const stateRef = db.collection("gtc_system").doc("main_state");
 
-  let cloudState = { resellers: [], packages: [], batches: [] };
+  let cloudState = {
+    resellers: [],
+    packages: [],
+    batches: [],
+    topupLogs: [],
+    adminPin: "1234",
+    lowStockLimit: 10,
+    latestVersion: 10,
+    updateUrl: "",
+    forceUpdate: false
+  };
+
+  let isUnlocked = sessionStorage.getItem("gtc_admin_unlocked") === "1";
 
   function showToast(msg) {
     const t = document.getElementById("toast");
@@ -261,7 +359,7 @@
 
   function showError(msg) {
     const box = document.getElementById("errorBanner");
-    box.textContent = "خطأ في الاتصال: " + msg;
+    box.textContent = "خطأ: " + msg;
     box.classList.remove("hidden");
   }
 
@@ -275,26 +373,60 @@
     el.className = "status-badge " + state;
   }
 
+  function applyLockUI() {
+    document.getElementById("lockScreen").classList.toggle("hidden", isUnlocked);
+    document.getElementById("adminApp").classList.toggle("hidden", !isUnlocked);
+  }
+
+  function unlockAdmin() {
+    const input = document.getElementById("pinInput").value.trim();
+    const expected = String(cloudState.adminPin || "1234").trim();
+    if (!input) return showToast("أدخل رمز المرور");
+    if (input === expected) {
+      isUnlocked = true;
+      sessionStorage.setItem("gtc_admin_unlocked", "1");
+      document.getElementById("pinInput").value = "";
+      applyLockUI();
+      showToast("تم فتح لوحة الإدارة");
+    } else {
+      showToast("رمز المرور غير صحيح");
+    }
+  }
+
+  function lockAdmin() {
+    isUnlocked = false;
+    sessionStorage.removeItem("gtc_admin_unlocked");
+    applyLockUI();
+  }
+
   function switchTab(name, btn) {
-    ["upload", "resellers", "packages"].forEach(k => {
+    ["upload", "resellers", "packages", "tools"].forEach(k => {
       document.getElementById("tab-" + k).classList.toggle("hidden", k !== name);
     });
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
   }
 
-  // الاتصال المباشر المطابق لـ index.html
+  function syncCloudData(data) {
+    cloudState = {
+      resellers: Array.isArray(data.resellers) ? data.resellers : [],
+      packages: Array.isArray(data.packages) ? data.packages : [],
+      batches: Array.isArray(data.batches) ? data.batches : [],
+      topupLogs: Array.isArray(data.topupLogs) ? data.topupLogs : [],
+      adminPin: data.adminPin ? String(data.adminPin) : "1234",
+      lowStockLimit: Number(data.lowStockLimit) > 0 ? Number(data.lowStockLimit) : 10,
+      latestVersion: Number(data.latestVersion || 10),
+      updateUrl: String(data.updateUrl || ""),
+      forceUpdate: Boolean(data.forceUpdate)
+    };
+    renderAll();
+  }
+
   stateRef.onSnapshot((doc) => {
     clearError();
     setStatus("online", "متصل");
     if (doc.exists) {
-      const data = doc.data() || {};
-      cloudState = {
-        resellers: Array.isArray(data.resellers) ? data.resellers : [],
-        packages: Array.isArray(data.packages) ? data.packages : [],
-        batches: Array.isArray(data.batches) ? data.batches : []
-      };
-      renderAll();
+      syncCloudData(doc.data() || {});
     } else {
       showError("المستند gtc_system/main_state غير موجود بعد.");
     }
@@ -309,13 +441,7 @@
       clearError();
       setStatus("online", "متصل");
       if (doc.exists) {
-        const data = doc.data() || {};
-        cloudState = {
-          resellers: Array.isArray(data.resellers) ? data.resellers : [],
-          packages: Array.isArray(data.packages) ? data.packages : [],
-          batches: Array.isArray(data.batches) ? data.batches : []
-        };
-        renderAll();
+        syncCloudData(doc.data() || {});
         showToast("تم تحديث البيانات");
       }
     }).catch((err) => {
@@ -325,7 +451,8 @@
   }
 
   function renderAll() {
-    // 1) قائمة الباقات في تبويب رفع الكروت
+    applyLockUI();
+
     const sel = document.getElementById("uploadPkgSelect");
     const prevVal = sel.value;
     sel.innerHTML = cloudState.packages.map(p =>
@@ -335,7 +462,7 @@
       sel.value = prevVal;
     }
 
-    // 2) ملخص المخزون
+    const lowLimit = cloudState.lowStockLimit || 10;
     const sumEl = document.getElementById("stockSummary");
     if (!cloudState.packages.length) {
       sumEl.innerHTML = `<p style="color:#94a3b8;font-size:13px;">لا توجد باقات مسجلة بعد.</p>`;
@@ -347,18 +474,26 @@
             count += Array.isArray(b.codes) ? b.codes.length : 0;
           }
         });
+        let cls = "";
+        let badge = `<span class="badge badge-green">${count} كرت</span>`;
+        if (count === 0) {
+          cls = "out-stock";
+          badge = `<span class="badge badge-red">نفد المخزون (0)</span>`;
+        } else if (count < lowLimit) {
+          cls = "low-stock";
+          badge = `<span class="badge badge-amber">مخزون منخفض (${count})</span>`;
+        }
         return `
-          <div class="list-item">
+          <div class="list-item ${cls}">
             <div>
               <h4>${pkg.name}</h4>
               <p>السعر: ${Number(pkg.price || 0).toLocaleString()} ج.س • بروفايل: ${pkg.profile || "-"}</p>
             </div>
-            <strong style="color:${count > 0 ? '#22c55e' : '#ef4444'};font-size:15px;">${count} كرت</strong>
+            ${badge}
           </div>`;
       }).join("");
     }
 
-    // 3) الموزعون
     const rList = document.getElementById("resellersList");
     if (!cloudState.resellers.length) {
       rList.innerHTML = `<p style="color:#94a3b8;font-size:13px;">لا يوجد موزعون بعد.</p>`;
@@ -376,7 +511,20 @@
         </div>`).join("");
     }
 
-    // 4) الباقات
+    const logEl = document.getElementById("topupLogList");
+    if (!cloudState.topupLogs.length) {
+      logEl.innerHTML = `<p style="color:#94a3b8;font-size:13px;">لا توجد عمليات شحن مسجلة بعد.</p>`;
+    } else {
+      logEl.innerHTML = cloudState.topupLogs.slice(0, 30).map(l => `
+        <div class="list-item">
+          <div>
+            <h4>${l.resellerName}</h4>
+            <p>${l.time}</p>
+          </div>
+          <strong style="color:${l.amount >= 0 ? '#22c55e' : '#ef4444'};">${l.amount >= 0 ? '+' : ''}${Number(l.amount || 0).toLocaleString()} ج.س</strong>
+        </div>`).join("");
+    }
+
     const pList = document.getElementById("packagesList");
     if (!cloudState.packages.length) {
       pList.innerHTML = `<p style="color:#94a3b8;font-size:13px;">لا توجد باقات بعد.</p>`;
@@ -390,13 +538,15 @@
           <button type="button" class="btn btn-danger btn-sm" onclick="deletePackage('${p.id}')">حذف</button>
         </div>`).join("");
     }
+
+    document.getElementById("cfgLatestVer").value = cloudState.latestVersion || 10;
+    document.getElementById("cfgLowStock").value = cloudState.lowStockLimit || 10;
+    document.getElementById("cfgUpdateUrl").value = cloudState.updateUrl || "";
+    document.getElementById("cfgForceUpdate").checked = Boolean(cloudState.forceUpdate);
   }
 
   function updateReadyCount() {
-    const lines = document.getElementById("codesInput").value
-      .split(/\r?\n/)
-      .map(s => s.trim())
-      .filter(Boolean);
+    const lines = document.getElementById("codesInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     document.getElementById("readyCount").textContent = lines.length;
   }
 
@@ -405,7 +555,6 @@
     if (!file) return;
     const minLen = Math.max(3, parseInt(document.getElementById("minCodeLen").value, 10) || 6);
     showToast("جاري قراءة الملف...");
-
     try {
       let text = "";
       if (file.name.toLowerCase().endsWith(".pdf")) {
@@ -421,7 +570,6 @@
       } else {
         text = await file.text();
       }
-
       const matches = text.match(new RegExp(`[A-Za-z0-9]{${minLen},20}`, "g")) || [];
       const unique = [...new Set(matches.filter(c => /\d/.test(c)))];
       document.getElementById("codesInput").value = unique.join("\n");
@@ -437,10 +585,7 @@
     const pkg = cloudState.packages.find(p => String(p.id) === String(pkgId));
     if (!pkg) return showToast("اختر الباقة أولاً");
 
-    const rawCodes = document.getElementById("codesInput").value
-      .split(/\r?\n/)
-      .map(s => s.trim())
-      .filter(Boolean);
+    const rawCodes = document.getElementById("codesInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const codes = [...new Set(rawCodes)];
     if (!codes.length) return showToast("أدخل أكواد الكروت أولاً");
 
@@ -466,7 +611,9 @@
           const snap = await tx.get(stateRef);
           if (!snap.exists) throw new Error("المستند غير موجود");
           const data = snap.data() || {};
-          const batches = Array.isArray(data.batches) ? JSON.parse(JSON.stringify(data.batches)) : [];
+          // تنظيف الدفعات الفارغة تلقائياً أثناء الرفع
+          const batches = (Array.isArray(data.batches) ? JSON.parse(JSON.stringify(data.batches)) : [])
+            .filter(b => Array.isArray(b.codes) && b.codes.length > 0);
 
           batches.push({
             id: Date.now() + "_" + i,
@@ -497,6 +644,16 @@
     }
   }
 
+  async function cleanEmptyBatches() {
+    const before = cloudState.batches.length;
+    const cleaned = cloudState.batches.filter(b => Array.isArray(b.codes) && b.codes.length > 0);
+    if (cleaned.length === before) return showToast("لا توجد دفعات فارغة لتنظيفها");
+    try {
+      await stateRef.update({ batches: cleaned });
+      showToast(`تم حذف ${before - cleaned.length} دفعة فارغة`);
+    } catch (err) { showError(err.message || err); }
+  }
+
   async function addReseller() {
     const name = document.getElementById("newResName").value.trim();
     const pass = document.getElementById("newResPass").value.trim() || "1234";
@@ -504,8 +661,12 @@
     if (!name) return showToast("أدخل اسم الموزع");
 
     const updated = [...cloudState.resellers, { id: Date.now(), name, pass, balance }];
+    const logs = [...cloudState.topupLogs];
+    if (balance !== 0) {
+      logs.unshift({ resellerName: name, amount: balance, time: new Date().toLocaleString("ar-SD") });
+    }
     try {
-      await stateRef.update({ resellers: updated });
+      await stateRef.update({ resellers: updated, topupLogs: logs.slice(0, 100) });
       document.getElementById("newResName").value = "";
       document.getElementById("newResPass").value = "";
       document.getElementById("newResBal").value = "0";
@@ -516,18 +677,27 @@
   async function topUpReseller(id) {
     const r = cloudState.resellers.find(x => String(x.id) === String(id));
     if (!r) return;
-    const val = prompt(`أدخل المبلغ المراد شحنه لـ (${r.name}):`, "10000");
+    const val = prompt(`أدخل المبلغ المراد إضافته لـ (${r.name}) (ضع علامة - للخصم):`, "10000");
     if (val === null) return;
     const num = Number(val);
-    if (isNaN(num)) return showToast("رقم غير صالح");
+    if (isNaN(num) || num === 0) return showToast("رقم غير صالح");
 
     const updated = cloudState.resellers.map(x =>
       String(x.id) === String(id) ? { ...x, balance: Number(x.balance || 0) + num } : x
     );
+    const logs = [{ resellerName: r.name, amount: num, time: new Date().toLocaleString("ar-SD") }, ...cloudState.topupLogs].slice(0, 100);
     try {
-      await stateRef.update({ resellers: updated });
+      await stateRef.update({ resellers: updated, topupLogs: logs });
       showToast(`تم تحديث رصيد ${r.name}`);
     } catch (err) { showError(err.message || err); }
+  }
+
+  function shareTopupLogWA() {
+    if (!cloudState.topupLogs.length) return showToast("سجل الشحن فارغ");
+    const lines = cloudState.topupLogs.slice(0, 20).map(l =>
+      `• ${l.resellerName}: ${l.amount >= 0 ? '+' : ''}${Number(l.amount || 0).toLocaleString()} ج.س (${l.time})`
+    ).join("%0A");
+    window.open(`https://wa.me/?text=كشف شحن الموزعين - GTC Network%0A${lines}`, "_blank");
   }
 
   async function deleteReseller(id) {
@@ -565,6 +735,44 @@
       showToast("تم حذف الباقة");
     } catch (err) { showError(err.message || err); }
   }
+
+  function searchVoucherCode() {
+    const code = document.getElementById("searchCodeInput").value.trim();
+    const out = document.getElementById("searchResult");
+    if (!code) return showToast("أدخل رقم الكرت");
+    out.classList.remove("hidden");
+
+    const foundBatch = cloudState.batches.find(b => Array.isArray(b.codes) && b.codes.some(c => String(c).trim() === code));
+    if (foundBatch) {
+      out.innerHTML = `<span class="badge badge-green">متاح في المخزون</span><br/>الباقة: <strong>${foundBatch.packageName || foundBatch.profile || "-"}</strong>`;
+    } else {
+      out.innerHTML = `<span class="badge badge-red">غير موجود في المخزون المتاح</span><br/>قد يكون الكرت قد تم سحبه مسبقاً أو لم تتم إضافته بعد.`;
+    }
+  }
+
+  async function saveUpdateSettings() {
+    const latestVersion = Number(document.getElementById("cfgLatestVer").value) || 10;
+    const lowStockLimit = Math.max(1, Number(document.getElementById("cfgLowStock").value) || 10);
+    const updateUrl = document.getElementById("cfgUpdateUrl").value.trim();
+    const forceUpdate = document.getElementById("cfgForceUpdate").checked;
+
+    try {
+      await stateRef.update({ latestVersion, lowStockLimit, updateUrl, forceUpdate });
+      showToast("تم حفظ إعدادات التحديث والتنبيه بنجاح");
+    } catch (err) { showError(err.message || err); }
+  }
+
+  async function changeAdminPin() {
+    const newPin = document.getElementById("newAdminPin").value.trim();
+    if (newPin.length < 4) return showToast("أدخل رمزاً من 4 أرقام على الأقل");
+    try {
+      await stateRef.update({ adminPin: newPin });
+      document.getElementById("newAdminPin").value = "";
+      showToast("تم تغيير رمز المرور بنجاح");
+    } catch (err) { showError(err.message || err); }
+  }
+
+  applyLockUI();
 </script>
 </body>
 </html>
