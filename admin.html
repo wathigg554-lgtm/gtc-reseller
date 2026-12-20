@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GtC wathig - لوحة الإدارة</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --gold: #d4af37;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 50px; }
+    header {
+      background: linear-gradient(135deg, #0b1120, #1e293b);
+      border-bottom: 2px solid var(--gold);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand h1 { font-size: 18px; color: var(--gold); }
+    .brand span { font-size: 11px; color: var(--muted); }
+    .status-badge {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .status-badge.offline { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+    .container { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 10px 6px; text-align: center; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--gold); color: #0b1120; border-color: var(--gold); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%; padding: 12px; border-radius: 10px;
+      background: #0f172a; border: 1px solid var(--border); color: var(--text); font-size: 14px;
+      outline: none;
+    }
+    textarea { font-family: monospace; line-height: 1.6; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    .import-box {
+      border: 1px dashed var(--blue); border-radius: 12px; padding: 12px;
+      background: rgba(59, 130, 246, 0.08); margin-top: 12px;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-gold { background: var(--gold); color: #0b1120; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border: 1px solid var(--red); color: var(--red); width: auto; margin: 0; padding: 6px 12px; font-size: 12px; }
+    .btn-sm { width: auto; margin: 0; padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .progress-wrap {
+      margin-top: 12px; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; height: 22px; position: relative;
+    }
+    .progress-bar {
+      height: 100%; background: linear-gradient(90deg, var(--gold), var(--green));
+      width: 0%; transition: width 0.25s ease;
+    }
+    .progress-text {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+    .stock-row, .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 8px; gap: 10px;
+    }
+    .stock-info h3, .item-info h3 { font-size: 14px; color: var(--text); margin-bottom: 2px; }
+    .stock-info p, .item-info p { font-size: 12px; color: var(--green); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0b1120; border: 1px solid var(--gold); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 10000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; max-width: 90%;
+    }
+    .pill {
+      background: rgba(212,175,55,0.2); color: var(--gold); border: 1px solid var(--gold);
+      padding: 3px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>GtC wathig</h1>
+      <span>لوحة الإدارة • الرفع التلقائي على دفعات</span>
+    </div>
+    <div id="connStatus" class="status-badge">جاري الاتصال...</div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('upload')">رفع الكروت</div>
+      <div class="tab" onclick="switchTab('resellers')">الموزعين</div>
+      <div class="tab" onclick="switchTab('packages')">الباقات</div>
+    </div>
+
+    <!-- Tab: Upload Vouchers -->
+    <div id="tab-upload">
+      <div class="card">
+        <div class="card-title">
+          <span>إضافة كروت إلى المخزون السحابي</span>
+          <button type="button" class="pill" onclick="refreshData()">تحديث ↻</button>
+        </div>
+
+        <label>اختر الباقة</label>
+        <select id="pkgSelect"></select>
+
+        <div class="import-box">
+          <label style="margin-top:0;color:#93c5fd;">استيراد ملف كامل (PDF نصي أو TXT أو CSV)</label>
+          <input type="file" id="fileInput" accept=".txt,.csv,.pdf" onchange="handleFileImport(event)" />
+          <div class="row-2" style="margin-top:8px;">
+            <div>
+              <label style="margin-top:4px;">أقل طول للكرت من PDF</label>
+              <input type="number" id="minCodeLen" value="6" min="3" max="20" />
+            </div>
+            <div>
+              <label style="margin-top:4px;">حجم الدفعة التلقائية</label>
+              <input type="number" id="chunkSize" value="25" min="5" max="100" />
+            </div>
+          </div>
+        </div>
+
+        <label>أكواد الكروت الجاهزة للحفظ (كرت في كل سطر — يمكنك التعديل قبل الحفظ)</label>
+        <textarea id="codesInput" rows="7" placeholder="12345678&#10;87654321&#10;11223344"></textarea>
+        <div id="detectedCount" style="font-size:12px;color:var(--muted);margin-top:6px;">عدد الكروت الجاهزة: 0</div>
+
+        <div id="progressWrap" class="progress-wrap hidden">
+          <div id="progressBar" class="progress-bar"></div>
+          <div id="progressText" class="progress-text">0%</div>
+        </div>
+
+        <button type="button" id="uploadBtn" class="btn btn-green" onclick="uploadVouchersChunked()">
+          + حفظ الكروت في المخزون السحابي
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">رصيد المخزون المتاح حسب الباقة</div>
+        <div id="stockList">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <!-- Tab: Resellers -->
+    <div id="tab-resellers" class="hidden">
+      <div class="card">
+        <div class="card-title">إضافة موزع جديد</div>
+        <div class="row-2">
+          <div>
+            <label>اسم الموزع</label>
+            <input type="text" id="newResName" placeholder="مثال: أحمد" />
+          </div>
+          <div>
+            <label>كلمة المرور</label>
+            <input type="text" id="newResPass" placeholder="مثال: 1234" />
+          </div>
+        </div>
+        <label>الرصيد الافتتاحي (ج.س)</label>
+        <input type="number" id="newResBal" value="0" />
+        <button type="button" class="btn btn-gold" onclick="addReseller()">+ إضافة الموزع</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">قائمة الموزعين</div>
+        <div id="resellersList">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <!-- Tab: Packages -->
+    <div id="tab-packages" class="hidden">
+      <div class="card">
+        <div class="card-title">إضافة باقة جديدة</div>
+        <label>اسم الباقة</label>
+        <input type="text" id="newPkgName" placeholder="مثال: 10 قيقا اسبوع" />
+        <div class="row-2">
+          <div>
+            <label>السعر (ج.س)</label>
+            <input type="number" id="newPkgPrice" placeholder="10000" />
+          </div>
+          <div>
+            <label>المدة / الوصف</label>
+            <input type="text" id="newPkgDur" placeholder="أسبوع" />
+          </div>
+        </div>
+        <label>اسم البروفايل (اختياري)</label>
+        <input type="text" id="newPkgProfile" placeholder="10GB_Week" />
+        <button type="button" class="btn btn-gold" onclick="addPackage()">+ إضافة الباقة</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">الباقات المسجلة</div>
+        <div id="packagesList">جاري التحميل...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- PDF.js for reading text-based PDFs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const firebaseConfig = {
+      projectId: "gtc-mikrotik",
+      authDomain: "gtc-mikrotik.firebaseapp.com"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const stateRef = db.collection("gtc_system").doc("main_state");
+
+    let cloudState = { packages: [], resellers: [], batches: [] };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function setOnlineUI(online) {
+      const el = document.getElementById("connStatus");
+      el.textContent = online ? "متصل" : "غير متصل";
+      el.classList.toggle("offline", !online);
+    }
+
+    function switchTab(tab) {
+      const keys = ["upload", "resellers", "packages"];
+      document.querySelectorAll(".tab").forEach((el, i) => {
+        el.classList.toggle("active", keys[i] === tab);
+      });
+      keys.forEach(k => {
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== tab);
+      });
+    }
+
+    stateRef.onSnapshot((doc) => {
+      setOnlineUI(true);
+      if (doc.exists) {
+        cloudState = doc.data() || { packages: [], resellers: [], batches: [] };
+        renderAll();
+      }
+    }, (err) => {
+      setOnlineUI(false);
+      console.error(err);
+      showToast("تعذر الاتصال بقاعدة البيانات");
+    });
+
+    function refreshData() {
+      stateRef.get().then((doc) => {
+        if (doc.exists) {
+          cloudState = doc.data();
+          renderAll();
+          showToast("تم تحديث البيانات");
+        }
+      }).catch(() => showToast("فشل التحديث"));
+    }
+
+    function parseCodes(raw) {
+      const seen = new Set();
+      return String(raw || "")
+        .split(/[
+,;	 ]+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0 && !seen.has(s) && seen.add(s));
+    }
+
+    document.getElementById("codesInput").addEventListener("input", () => {
+      const list = parseCodes(document.getElementById("codesInput").value);
+      document.getElementById("detectedCount").textContent = `عدد الكروت الجاهزة: ${list.length}`;
+    });
+
+    async function handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      const minLen = Math.max(3, parseInt(document.getElementById("minCodeLen").value, 10) || 6);
+
+      try {
+        if (ext === "pdf") {
+          showToast("جاري استخراج الكروت من ملف PDF...");
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          let fullText = "";
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it => it.str).join(" ") + "
+";
+          }
+          const regex = new RegExp(`\b[A-Za-z0-9]{${minLen},}\b`, "g");
+          const matches = fullText.match(regex) || [];
+          const unique = [...new Set(matches)];
+          document.getElementById("codesInput").value = unique.join("
+");
+          document.getElementById("detectedCount").textContent = `عدد الكروت المستخرجة: ${unique.length}`;
+          showToast(`تم استخراج ${unique.length} كرت من PDF`);
+        } else {
+          const text = await file.text();
+          const list = parseCodes(text);
+          document.getElementById("codesInput").value = list.join("
+");
+          document.getElementById("detectedCount").textContent = `عدد الكروت المستخرجة: ${list.length}`;
+          showToast(`تم استيراد ${list.length} كرت`);
+        }
+      } catch (e) {
+        console.error(e);
+        showToast("فشل قراءة الملف");
+      }
+    }
+
+    function getPkgStock(pkg, batches) {
+      let count = 0;
+      (batches || []).forEach(b => {
+        if ((b.profile && pkg.profile && b.profile === pkg.profile) || b.packageName === pkg.name || b.packageId === pkg.id) {
+          count += Array.isArray(b.codes) ? b.codes.length : 0;
+        }
+      });
+      return count;
+    }
+
+    function renderAll() {
+      const pkgs = cloudState.packages || [];
+      const batches = cloudState.batches || [];
+      const resellers = cloudState.resellers || [];
+
+      // Select dropdown
+      const sel = document.getElementById("pkgSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = pkgs.length
+        ? pkgs.map(p => `<option value="${p.id}">${p.name} (${Number(p.price || 0).toLocaleString()} ج.س)</option>`).join("")
+        : `<option value="">لا توجد باقات</option>`;
+      if (prevVal && pkgs.some(p => String(p.id) === String(prevVal))) sel.value = prevVal;
+
+      // Stock list
+      const stockEl = document.getElementById("stockList");
+      stockEl.innerHTML = pkgs.length ? pkgs.map(p => {
+        const cnt = getPkgStock(p, batches);
+        return `
+          <div class="stock-row">
+            <div class="stock-info">
+              <h3>${p.name}</h3>
+              <p>الكروت المتوفرة في المخزون: ${cnt} كرت</p>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="clearPkgStock('${p.id}')">تفريغ</button>
+          </div>
+        `;
+      }).join("") : "<p style='color:var(--muted);font-size:13px;'>لا توجد باقات مسجلة بعد.</p>";
+
+      // Resellers list
+      const resEl = document.getElementById("resellersList");
+      resEl.innerHTML = resellers.length ? resellers.map(r => `
+        <div class="item-row">
+          <div class="item-info">
+            <h3>${r.name}</h3>
+            <p>الرصيد: ${Number(r.balance || 0).toLocaleString()} ج.س</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-gold btn-sm" onclick="topupReseller('${r.id}')">+ شحن</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted);font-size:13px;'>لا يوجد موزعون بعد.</p>";
+
+      // Packages list
+      const pkgEl = document.getElementById("packagesList");
+      pkgEl.innerHTML = pkgs.length ? pkgs.map(p => `
+        <div class="item-row">
+          <div class="item-info">
+            <h3>${p.name}</h3>
+            <p>${Number(p.price || 0).toLocaleString()} ج.س • ${p.duration || ""}</p>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">${p.profile || ""}</span>
+        </div>
+      `).join("") : "<p style='color:var(--muted);font-size:13px;'>لا توجد باقات بعد.</p>";
+    }
+
+    async function uploadVouchersChunked() {
+      const pkgId = document.getElementById("pkgSelect").value;
+      const pkgs = cloudState.packages || [];
+      const pkg = pkgs.find(p => String(p.id) === String(pkgId));
+      if (!pkg) return showToast("اختر باقة أولاً");
+
+      const allCodes = parseCodes(document.getElementById("codesInput").value);
+      if (!allCodes.length) return showToast("أدخل كروتاً أو استورد ملفاً أولاً");
+
+      const chunkSize = Math.max(5, Math.min(100, parseInt(document.getElementById("chunkSize").value, 10) || 25));
+      const btn = document.getElementById("uploadBtn");
+      const wrap = document.getElementById("progressWrap");
+      const bar = document.getElementById("progressBar");
+      const txt = document.getElementById("progressText");
+
+      btn.disabled = true;
+      wrap.classList.remove("hidden");
+      let uploaded = 0;
+
+      try {
+        for (let i = 0; i < allCodes.length; i += chunkSize) {
+          const chunk = allCodes.slice(i, i + chunkSize);
+
+          await db.runTransaction(async (tx) => {
+            const snap = await tx.get(stateRef);
+            const data = snap.exists ? snap.data() : { packages: [], resellers: [], batches: [] };
+            const batches = Array.isArray(data.batches) ? JSON.parse(JSON.stringify(data.batches)) : [];
+
+            let target = batches.find(b =>
+              (b.profile && pkg.profile && b.profile === pkg.profile) ||
+              b.packageName === pkg.name ||
+              String(b.packageId) === String(pkg.id)
+            );
+
+            if (!target) {
+              target = {
+                packageId: pkg.id,
+                packageName: pkg.name,
+                profile: pkg.profile || pkg.name,
+                codes: []
+              };
+              batches.push(target);
+            }
+
+            if (!Array.isArray(target.codes)) target.codes = [];
+            const existingSet = new Set(target.codes.map(String));
+            chunk.forEach(c => {
+              if (!existingSet.has(String(c))) {
+                target.codes.push(String(c));
+                existingSet.add(String(c));
+              }
+            });
+
+            tx.set(stateRef, { ...data, batches }, { merge: true });
+          });
+
+          uploaded += chunk.length;
+          const pct = Math.round((uploaded / allCodes.length) * 100);
+          bar.style.width = pct + "%";
+          txt.textContent = `جاري الرفع: ${uploaded} من ${allCodes.length} (${pct}%)`;
+          await new Promise(r => setTimeout(r, 250));
+        }
+
+        document.getElementById("codesInput").value = "";
+        document.getElementById("detectedCount").textContent = "عدد الكروت الجاهزة: 0";
+        showToast(`تم رفع ${uploaded} كرت بنجاح على دفعات!`);
+      } catch (err) {
+        console.error(err);
+        showToast(`توقف الرفع عند ${uploaded} كرت: ` + (err.message || "خطأ في الاتصال"));
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => {
+          wrap.classList.add("hidden");
+          bar.style.width = "0%";
+        }, 2000);
+      }
+    }
+
+    async function clearPkgStock(pkgId) {
+      const pkg = (cloudState.packages || []).find(p => String(p.id) === String(pkgId));
+      if (!pkg) return;
+      if (!confirm(`هل أنت متأكد من تفريغ جميع كروت باقة "${pkg.name}"؟`)) return;
+      try {
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(stateRef);
+          if (!snap.exists) return;
+          const data = snap.data();
+          const batches = (data.batches || []).filter(b =>
+            !((b.profile && pkg.profile && b.profile === pkg.profile) || b.packageName === pkg.name || String(b.packageId) === String(pkg.id))
+          );
+          tx.update(stateRef, { batches });
+        });
+        showToast("تم تفريغ مخزون الباقة");
+      } catch (e) {
+        showToast("فشل التفريغ");
+      }
+    }
+
+    async function addReseller() {
+      const name = document.getElementById("newResName").value.trim();
+      const pass = document.getElementById("newResPass").value.trim();
+      const balance = Number(document.getElementById("newResBal").value || 0);
+      if (!name || !pass) return showToast("أدخل الاسم وكلمة المرور");
+      try {
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(stateRef);
+          const data = snap.exists ? snap.data() : { packages: [], resellers: [], batches: [] };
+          const resellers = Array.isArray(data.resellers) ? [...data.resellers] : [];
+          resellers.push({ id: "r_" + Date.now(), name, pass, balance });
+          tx.set(stateRef, { ...data, resellers }, { merge: true });
+        });
+        document.getElementById("newResName").value = "";
+        document.getElementById("newResPass").value = "";
+        document.getElementById("newResBal").value = "0";
+        showToast("تمت إضافة الموزع");
+      } catch (e) {
+        showToast("فشلت الإضافة");
+      }
+    }
+
+    async function topupReseller(resId) {
+      const amountStr = prompt("أدخل مبلغ الشحن (ج.س):");
+      const amount = Number(amountStr);
+      if (!amountStr || isNaN(amount) || amount === 0) return;
+      try {
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(stateRef);
+          if (!snap.exists) return;
+          const data = snap.data();
+          const resellers = (data.resellers || []).map(r =>
+            String(r.id) === String(resId) ? { ...r, balance: Number(r.balance || 0) + amount } : r
+          );
+          tx.update(stateRef, { resellers });
+        });
+        showToast("تم تحديث رصيد الموزع");
+      } catch (e) {
+        showToast("فشل تحديث الرصيد");
+      }
+    }
+
+    async function addPackage() {
+      const name = document.getElementById("newPkgName").value.trim();
+      const price = Number(document.getElementById("newPkgPrice").value || 0);
+      const duration = document.getElementById("newPkgDur").value.trim();
+      const profile = document.getElementById("newPkgProfile").value.trim() || name;
+      if (!name || price <= 0) return showToast("أدخل اسم الباقة والسعر");
+      try {
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(stateRef);
+          const data = snap.exists ? snap.data() : { packages: [], resellers: [], batches: [] };
+          const packages = Array.isArray(data.packages) ? [...data.packages] : [];
+          packages.push({ id: "p_" + Date.now(), name, price, duration, profile });
+          tx.set(stateRef, { ...data, packages }, { merge: true });
+        });
+        document.getElementById("newPkgName").value = "";
+        document.getElementById("newPkgPrice").value = "";
+        document.getElementById("newPkgDur").value = "";
+        document.getElementById("newPkgProfile").value = "";
+        showToast("تمت إضافة الباقة");
+      } catch (e) {
+        showToast("فشلت إضافة الباقة");
+      }
+    }
+  </script>
+</body>
+</html>
