@@ -142,7 +142,7 @@
 <header>
   <div class="brand">
     <h1>GtC wathig</h1>
-    <span>لوحة الإدارة الشاملة • v2</span>
+    <span>لوحة الإدارة الشاملة • v3</span>
   </div>
   <div id="connStatus" class="status-badge">جاري الاتصال...</div>
 </header>
@@ -222,7 +222,7 @@
       <div class="card">
         <div class="card-title">
           <span>📲 رابط تطبيق الموزعين (للموزعين الجدد)</span>
-          <span id="resAppVerBadge" class="badge badge-green">v11</span>
+          <span id="resAppVerBadge" class="badge badge-green">v12</span>
         </div>
         <input type="text" id="resAppLinkPreview" readonly dir="ltr" style="text-align:left;font-size:12px;color:var(--gold);" />
         <div class="actions" style="margin-top:10px;">
@@ -397,33 +397,7 @@
       isUnlocked = true;
       sessionStorage.setItem("gtc_admin_unlocked", "1");
       document.getElementById("pinInput").value = "";
-      function getResellerAppLink() {
-    return (cloudState.updateUrl || "").trim() || "https://wathigg554-lgtm.github.io/gtc-reseller/index.html";
-  }
-
-  function copyResellerAppLink() {
-    const link = getResellerAppLink();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(link).then(() => showToast("تم نسخ رابط التطبيق"));
-    } else {
-      const el = document.createElement("textarea");
-      el.value = link;
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand("copy");
-      document.body.removeChild(el);
-      showToast("تم نسخ رابط التطبيق");
-    }
-  }
-
-  function shareResellerAppLinkWA() {
-    const link = getResellerAppLink();
-    const ver = cloudState.latestVersion || 11;
-    const msg = `تطبيق موزعي شبكة GTC Network (الإصدار v${ver})%0Aرابط التطبيق:%0A${link}`;
-    window.open(`https://wa.me/?text=${msg}`, "_blank");
-  }
-
-  applyLockUI();
+      applyLockUI();
       showToast("تم فتح لوحة الإدارة");
     } else {
       showToast("رمز المرور غير صحيح");
@@ -493,7 +467,7 @@
     const sel = document.getElementById("uploadPkgSelect");
     const prevVal = sel.value;
     sel.innerHTML = cloudState.packages.map(p =>
-      `<option value="${p.id}">${p.name} (${Number(p.price || 0).toLocaleString()} ج.س)</option>`
+      `<option value="${p.id}">${p.name} (${Number(p.price || 0).toLocaleString("en-US")} ج.س)</option>`
     ).join("");
     if (prevVal && cloudState.packages.some(p => String(p.id) === String(prevVal))) {
       sel.value = prevVal;
@@ -507,7 +481,7 @@
       sumEl.innerHTML = cloudState.packages.map(pkg => {
         let count = 0;
         cloudState.batches.forEach(b => {
-          if ((b.profile && pkg.profile && b.profile === pkg.profile) || b.packageName === pkg.name || String(b.packageId) === String(pkg.id)) {
+          if (String(b.packageId) === String(pkg.id)) {
             count += Array.isArray(b.codes) ? b.codes.length : 0;
           }
         });
@@ -524,7 +498,7 @@
           <div class="list-item ${cls}">
             <div>
               <h4>${pkg.name}</h4>
-              <p>السعر: ${Number(pkg.price || 0).toLocaleString()} ج.س • بروفايل: ${pkg.profile || "-"}</p>
+              <p>السعر: ${Number(pkg.price || 0).toLocaleString("en-US")} ج.س • بروفايل: ${pkg.profile || "-"}</p>
             </div>
             ${badge}
           </div>`;
@@ -539,10 +513,11 @@
         <div class="list-item">
           <div>
             <h4>${r.name}</h4>
-            <p>الرصيد: <strong style="color:#22c55e;">${Number(r.balance || 0).toLocaleString()} ج.س</strong> | كلمة المرور: ${r.pass}</p>
+            <p>الرصيد: <strong style="color:#22c55e;">${Number(r.balance || 0).toLocaleString("en-US")} ج.س</strong> | كلمة المرور: ${r.pass}</p>
           </div>
           <div class="actions">
             <button type="button" class="btn btn-green btn-sm" onclick="topUpReseller('${r.id}')">+ شحن</button>
+            <button type="button" class="btn btn-blue btn-sm" onclick="editResellerBalance('${r.id}')">تعديل</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteReseller('${r.id}')">حذف</button>
           </div>
         </div>`).join("");
@@ -558,7 +533,7 @@
             <h4>${l.resellerName}</h4>
             <p>${l.time}</p>
           </div>
-          <strong style="color:${l.amount >= 0 ? '#22c55e' : '#ef4444'};">${l.amount >= 0 ? '+' : ''}${Number(l.amount || 0).toLocaleString()} ج.س</strong>
+          <strong style="color:${l.amount >= 0 ? '#22c55e' : '#ef4444'};">${l.amount >= 0 ? '+' : ''}${Number(l.amount || 0).toLocaleString("en-US")} ج.س</strong>
         </div>`).join("");
     }
 
@@ -570,7 +545,7 @@
         <div class="list-item">
           <div>
             <h4>${p.name}</h4>
-            <p>${Number(p.price || 0).toLocaleString()} ج.س • ${p.duration || ""} • بروفايل: ${p.profile || "-"}</p>
+            <p>${Number(p.price || 0).toLocaleString("en-US")} ج.س • ${p.duration || ""} • بروفايل: ${p.profile || "-"}</p>
           </div>
           <button type="button" class="btn btn-danger btn-sm" onclick="deletePackage('${p.id}')">حذف</button>
         </div>`).join("");
@@ -581,7 +556,7 @@
     document.getElementById("cfgUpdateUrl").value = cloudState.updateUrl || "";
     document.getElementById("cfgForceUpdate").checked = Boolean(cloudState.forceUpdate);
     const appLink = (cloudState.updateUrl || "").trim() || "https://wathigg554-lgtm.github.io/gtc-reseller/index.html";
-    document.getElementById("resAppVerBadge").textContent = "v" + (cloudState.latestVersion || 11);
+    document.getElementById("resAppVerBadge").textContent = "v" + (cloudState.latestVersion || 12);
     document.getElementById("resAppLinkPreview").value = appLink;
   }
 
@@ -731,10 +706,38 @@
     } catch (err) { showError(err.message || err); }
   }
 
+  async function editResellerBalance(id) {
+    const r = cloudState.resellers.find(x => String(x.id) === String(id));
+    if (!r) return;
+    const oldBal = Number(r.balance || 0);
+    const val = prompt(`تعديل رصيد (${r.name})\nالرصيد الحالي: ${oldBal.toLocaleString("en-US")} ج.س\nأدخل الرصيد الجديد مباشرةً:`, oldBal);
+    if (val === null) return;
+    const newBal = Number(val);
+    if (isNaN(newBal) || newBal < 0) return showToast("أدخل رقماً صحيحاً (0 أو أكثر)");
+    const diff = newBal - oldBal;
+    if (diff === 0) return showToast("لم يتغير الرصيد");
+
+    const updated = cloudState.resellers.map(x =>
+      String(x.id) === String(id) ? { ...x, balance: newBal } : x
+    );
+    const logs = [{
+      resellerName: `${r.name} (تعديل رصيد)`,
+      amount: diff,
+      time: new Date().toLocaleString("ar-SD")
+    }, ...cloudState.topupLogs].slice(0, 100);
+
+    try {
+      await stateRef.update({ resellers: updated, topupLogs: logs });
+      showToast(`تم تعديل رصيد ${r.name}: ${oldBal.toLocaleString("en-US")} ← ${newBal.toLocaleString("en-US")}`);
+    } catch (err) {
+      showError(err.message || err);
+    }
+  }
+
   function shareTopupLogWA() {
     if (!cloudState.topupLogs.length) return showToast("سجل الشحن فارغ");
     const lines = cloudState.topupLogs.slice(0, 20).map(l =>
-      `• ${l.resellerName}: ${l.amount >= 0 ? '+' : ''}${Number(l.amount || 0).toLocaleString()} ج.س (${l.time})`
+      `• ${l.resellerName}: ${l.amount >= 0 ? '+' : ''}${Number(l.amount || 0).toLocaleString("en-US")} ج.س (${l.time})`
     ).join("%0A");
     window.open(`https://wa.me/?text=كشف شحن الموزعين - GTC Network%0A${lines}`, "_blank");
   }
@@ -809,6 +812,32 @@
       document.getElementById("newAdminPin").value = "";
       showToast("تم تغيير رمز المرور بنجاح");
     } catch (err) { showError(err.message || err); }
+  }
+
+  function getResellerAppLink() {
+    return (cloudState.updateUrl || "").trim() || "https://wathigg554-lgtm.github.io/gtc-reseller/index.html";
+  }
+
+  function copyResellerAppLink() {
+    const link = getResellerAppLink();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link).then(() => showToast("تم نسخ رابط التطبيق"));
+    } else {
+      const el = document.createElement("textarea");
+      el.value = link;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+      showToast("تم نسخ رابط التطبيق");
+    }
+  }
+
+  function shareResellerAppLinkWA() {
+    const link = getResellerAppLink();
+    const ver = cloudState.latestVersion || 12;
+    const msg = `تطبيق موزعي شبكة GTC Network (الإصدار v${ver})%0Aرابط التطبيق:%0A${link}`;
+    window.open(`https://wa.me/?text=${msg}`, "_blank");
   }
 
   applyLockUI();
