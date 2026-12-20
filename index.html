@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GTC Network - تطبيق الموزعين</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --gold: #d4af37;
+      --gold-hover: #b8962e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --whatsapp: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+    header {
+      background: linear-gradient(135deg, #0b1120, #1e293b);
+      border-bottom: 2px solid var(--gold);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { font-size: 18px; color: var(--gold); letter-spacing: 0.5px; }
+    .brand span { font-size: 11px; color: var(--muted); }
+    .status-badge {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .status-badge.offline { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; margin-top: 10px; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 10px;
+      background: #0f172a; border: 1px solid var(--border); color: var(--text); font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold); color: #0b1120; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-whatsapp { background: var(--whatsapp); color: #052e16; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: var(--red); }
+    .balance-box {
+      background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(15,23,42,0.9));
+      border: 1px solid var(--gold); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px;
+    }
+    .balance-box .label { font-size: 12px; color: var(--muted); }
+    .balance-box .amount { font-size: 26px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+    .pkg-item {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 12px; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 10px;
+    }
+    .pkg-top { display: flex; justify-content: space-between; align-items: center; }
+    .pkg-info h3 { font-size: 15px; color: var(--text); margin-bottom: 3px; }
+    .pkg-info p { font-size: 12px; color: var(--muted); }
+    .pkg-stock { font-size: 11px; color: var(--green); font-weight: 700; background: rgba(34,197,94,0.12); padding: 4px 10px; border-radius: 999px; }
+    .pkg-stock.empty { color: var(--red); background: rgba(239,68,68,0.12); }
+    .pkg-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-top: 1px solid #1e293b; padding-top: 10px;
+    }
+    .qty-box {
+      display: flex; align-items: center; gap: 6px;
+      background: #1e293b; border: 1px solid var(--border); border-radius: 10px; padding: 4px;
+    }
+    .qty-btn {
+      width: 32px; height: 32px; border: none; border-radius: 8px;
+      background: #0f172a; color: var(--gold); font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .qty-input {
+      width: 44px; text-align: center; background: transparent; border: none;
+      color: var(--text); font-size: 15px; font-weight: 700; padding: 4px 0;
+    }
+    .total-label { font-size: 11px; color: var(--muted); text-align: center; }
+    .total-val { color: var(--gold); font-weight: 800; font-size: 13px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 10px 6px; text-align: center; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--gold); color: #0b1120; border-color: var(--gold); }
+    .hidden { display: none !important; }
+    .bank-box {
+      background: #0f172a; border: 1px dashed var(--gold); border-radius: 12px;
+      padding: 12px; margin: 10px 0; font-size: 13px; line-height: 1.8;
+    }
+    .bank-row { display: flex; justify-content: space-between; align-items: center; }
+    .copy-pill {
+      background: rgba(212,175,55,0.2); color: var(--gold); border: 1px solid var(--gold);
+      padding: 3px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+    .voucher-card {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .voucher-code {
+      font-family: monospace; font-size: 18px; font-weight: 800; color: var(--gold);
+      background: #1e293b; padding: 8px; border-radius: 8px; text-align: center; margin: 6px 0;
+      letter-spacing: 1px; user-select: all;
+    }
+    .voucher-list-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;
+    }
+    .voucher-mini {
+      background: #0f172a; border: 1px solid var(--gold); border-radius: 8px;
+      padding: 8px; text-align: center; font-family: monospace; font-size: 15px; font-weight: 800; color: var(--gold);
+    }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions-row .btn { flex: 1; min-width: 100px; margin-top: 6px; padding: 10px 8px; font-size: 12px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 9999;
+    }
+    .modal {
+      background: var(--card); border: 2px solid var(--gold); border-radius: 18px;
+      padding: 20px; width: 100%; max-width: 420px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6); max-height: 85vh; overflow-y: auto;
+    }
+    .modal h2 { color: var(--gold); font-size: 19px; margin-bottom: 10px; }
+    .modal p { color: var(--text); font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0b1120; border: 1px solid var(--gold); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 10000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .fab-wa {
+      position: fixed; bottom: 18px; left: 18px; width: 52px; height: 52px;
+      border-radius: 50%; background: var(--whatsapp); color: #052e16;
+      display: flex; align-items: center; justify-content: center; font-size: 26px;
+      text-decoration: none; box-shadow: 0 6px 18px rgba(37,211,102,0.4); z-index: 40;
+    }
+    .ver-tag { text-align: center; font-size: 11px; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>GTC Network</h1>
+      <span>تطبيق الموزعين • الإصدار v9</span>
+    </div>
+    <div id="connStatus" class="status-badge">متصل</div>
+  </header>
+
+  <div class="container">
+    <!-- Login View -->
+    <div id="loginView" class="card">
+      <div class="card-title">تسجيل دخول الموزع</div>
+      <label>اسم الموزع</label>
+      <input type="text" id="loginName" placeholder="أدخل اسمك كما هو مسجل" />
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" />
+      <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
+      <div class="ver-tag">GTC Network Reseller App • v9</div>
+    </div>
+
+    <!-- Main App View -->
+    <div id="appView" class="hidden">
+      <div class="balance-box">
+        <div class="label">مرحباً <strong id="resellerNameLabel"></strong> — رصيدك الحالي</div>
+        <div class="amount"><span id="resellerBalance">0</span> <small style="font-size:14px;">ج.س</small></div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('draw')">سحب الكروت</div>
+        <div class="tab" onclick="switchTab('topup')">شحن الرصيد</div>
+        <div class="tab" onclick="switchTab('history')">سجل المسحوبات</div>
+      </div>
+
+      <!-- Tab: Draw -->
+      <div id="tab-draw">
+        <div class="card">
+          <div class="card-title">
+            <span>الباقات المتاحة</span>
+            <button type="button" class="copy-pill" onclick="refreshData()">تحديث ↻</button>
+          </div>
+          <div id="packagesList">جاري تحميل الباقات...</div>
+        </div>
+
+        <div id="lastDrawnCard" class="card hidden">
+          <div class="card-title">
+            <span>آخر كروت تم سحبها (<span id="lastBatchCount">0</span>)</span>
+            <span id="lastBatchPkgName" style="font-size:12px;color:var(--muted);"></span>
+          </div>
+          <div id="lastBatchGrid" class="voucher-list-grid"></div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-outline" onclick="copyLastBatch()">نسخ الكل</button>
+            <button type="button" class="btn btn-whatsapp" onclick="shareBatchWA(lastDrawnCodes, lastDrawnPkg)">إرسال واتساب</button>
+            <button type="button" class="btn btn-blue" onclick="exportVouchersPDF(lastDrawnCodes, lastDrawnPkg)">حفظ PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Topup -->
+      <div id="tab-topup" class="hidden">
+        <div class="card">
+          <div class="card-title">شحن الرصيد عبر بنكك (بنك الخرطوم)</div>
+          <div class="bank-box">
+            <div class="bank-row">
+              <span><strong>الاسم:</strong> واثق ابنعوف سيد ابنعوف</span>
+            </div>
+            <div class="bank-row" style="margin-top:6px;">
+              <span><strong>رقم الحساب:</strong> <span dir="ltr">2008002</span></span>
+              <button type="button" class="copy-pill" onclick="copyText('2008002')">نسخ الرقم</button>
+            </div>
+          </div>
+          <label>المبلغ المحوّل (ج.س)</label>
+          <input type="number" id="topupAmount" placeholder="مثال: 50000" />
+          <label>رقم العملية / الإشعار (اختياري)</label>
+          <input type="text" id="topupRef" placeholder="أدخل آخر أرقام العملية" />
+          <button type="button" class="btn btn-whatsapp" onclick="sendTopupWA()">إرسال إشعار التحويل عبر واتساب</button>
+        </div>
+      </div>
+
+      <!-- Tab: History -->
+      <div id="tab-history" class="hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>سجل الكروت المسحوبة</span>
+            <button type="button" class="copy-pill" onclick="exportAllHistoryPDF()">تصدير السجل PDF</button>
+          </div>
+          <div id="historyList">لا توجد عمليات مسجلة بعد.</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
+      <div class="ver-tag">GTC Network • الإصدار v9 (تحديد الكمية + حفظ PDF + تحديث تلقائي)</div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Support FAB -->
+  <a class="fab-wa" href="https://wa.me/249911603582" target="_blank" title="تواصل مع الإدارة عبر واتساب">💬</a>
+
+  <!-- Update Modal -->
+  <div id="updateModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>🚀 يتوفر تحديث جديد</h2>
+      <p id="updateMsg">توجد نسخة جديدة من تطبيق الموزعين GTC Network تتضمن تحسينات وميزات جديدة.</p>
+      <a id="updateBtn" href="#" target="_blank" class="btn btn-gold" style="text-decoration:none;">تحميل التحديث الآن</a>
+      <button type="button" id="skipUpdateBtn" class="btn btn-outline" onclick="closeUpdateModal()">لاحقاً</button>
+    </div>
+  </div>
+
+  <!-- Batch Drawn Result Modal -->
+  <div id="resultModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>✅ تم السحب بنجاح</h2>
+      <p id="resultModalInfo"></p>
+      <div id="resultModalGrid" class="voucher-list-grid"></div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-outline" onclick="copyLastBatch()">نسخ الكل</button>
+        <button type="button" class="btn btn-whatsapp" onclick="shareBatchWA(lastDrawnCodes, lastDrawnPkg)">واتساب</button>
+        <button type="button" class="btn btn-blue" onclick="exportVouchersPDF(lastDrawnCodes, lastDrawnPkg)">حفظ PDF</button>
+      </div>
+      <button type="button" class="btn btn-gold" onclick="document.getElementById('resultModal').classList.add('hidden')">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- jsPDF for direct PDF saving -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    const APP_VERSION = 9;
+    const ADMIN_WA = "249911603582";
+
+    const firebaseConfig = {
+      projectId: "gtc-mikrotik",
+      authDomain: "gtc-mikrotik.firebaseapp.com"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const stateRef = db.collection("gtc_system").doc("main_state");
+
+    let cloudState = null;
+    let currentReseller = JSON.parse(localStorage.getItem("gtc_reseller_session") || "null");
+    let localHistory = JSON.parse(localStorage.getItem("gtc_reseller_history") || "[]");
+    let lastDrawnCodes = [];
+    let lastDrawnPkg = "";
+    let updateDismissed = false;
+    let pkgQuantities = {};
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => showToast("تم النسخ بنجاح"));
+      } else {
+        const el = document.createElement("textarea");
+        el.value = txt;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand("copy");
+        document.body.removeChild(el);
+        showToast("تم النسخ بنجاح");
+      }
+    }
+
+    function copyLastBatch() {
+      if (!lastDrawnCodes.length) return;
+      copyText(lastDrawnCodes.join("\n"));
+    }
+
+    function checkAppUpdate(data) {
+      if (!data) return;
+      const latest = Number(data.latestVersion || 0);
+      const url = (data.updateUrl || "").trim();
+      const force = Boolean(data.forceUpdate);
+
+      if (latest > APP_VERSION && url) {
+        if (!force && updateDismissed) return;
+        document.getElementById("updateBtn").href = url;
+        document.getElementById("updateMsg").textContent =
+          `يتوفر الإصدار الجديد (v${latest}) من تطبيق الموزعين GTC Network.` +
+          (force ? " هذا التحديث إجباري للمتابعة." : " يُنصح بالتحديث الآن للحصول على آخر الميزات.");
+        document.getElementById("skipUpdateBtn").classList.toggle("hidden", force);
+        document.getElementById("updateModal").classList.remove("hidden");
+      } else {
+        document.getElementById("updateModal").classList.add("hidden");
+      }
+    }
+
+    function closeUpdateModal() {
+      updateDismissed = true;
+      document.getElementById("updateModal").classList.add("hidden");
+    }
+
+    function setOnlineUI(online) {
+      const el = document.getElementById("connStatus");
+      el.textContent = online ? "متصل" : "غير متصل";
+      el.classList.toggle("offline", !online);
+    }
+
+    stateRef.onSnapshot((doc) => {
+      setOnlineUI(true);
+      if (doc.exists) {
+        cloudState = doc.data();
+        checkAppUpdate(cloudState);
+        renderAll();
+      }
+    }, (err) => {
+      setOnlineUI(false);
+      console.error("Firestore error:", err);
+      showToast("تعذر الاتصال بقاعدة البيانات");
+    });
+
+    function refreshData() {
+      stateRef.get().then((doc) => {
+        if (doc.exists) {
+          cloudState = doc.data();
+          checkAppUpdate(cloudState);
+          renderAll();
+          showToast("تم تحديث البيانات");
+        }
+      }).catch(() => showToast("فشل التحديث"));
+    }
+
+    function loginReseller() {
+      const name = document.getElementById("loginName").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+      if (!name || !pass) return showToast("أدخل الاسم وكلمة المرور");
+      if (!cloudState || !Array.isArray(cloudState.resellers)) {
+        return showToast("جاري تحميل البيانات، حاول بعد لحظة");
+      }
+      const found = cloudState.resellers.find(r =>
+        String(r.name || "").trim() === name && String(r.pass || "").trim() === pass
+      );
+      if (!found) return showToast("بيانات الدخول غير صحيحة");
+      currentReseller = { id: found.id, name: found.name };
+      localStorage.setItem("gtc_reseller_session", JSON.stringify(currentReseller));
+      renderAll();
+    }
+
+    function logout() {
+      currentReseller = null;
+      localStorage.removeItem("gtc_reseller_session");
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab").forEach((el, idx) => {
+        const keys = ["draw", "topup", "history"];
+        el.classList.toggle("active", keys[idx] === tab);
+      });
+      ["draw", "topup", "history"].forEach(k => {
+        document.getElementById("tab-" + k).classList.toggle("hidden", k !== tab);
+      });
+    }
+
+    function changeQty(pkgId, delta, maxStock, unitPrice) {
+      let cur = Number(pkgQuantities[pkgId] || 1) + delta;
+      if (cur < 1) cur = 1;
+      if (maxStock > 0 && cur > maxStock) cur = maxStock;
+      pkgQuantities[pkgId] = cur;
+      const inputEl = document.getElementById("qty-" + pkgId);
+      const totalEl = document.getElementById("total-" + pkgId);
+      if (inputEl) inputEl.value = cur;
+      if (totalEl) totalEl.textContent = (cur * unitPrice).toLocaleString() + " ج.س";
+    }
+
+    function onQtyInput(pkgId, val, maxStock, unitPrice) {
+      let cur = parseInt(val, 10);
+      if (isNaN(cur) || cur < 1) cur = 1;
+      if (maxStock > 0 && cur > maxStock) cur = maxStock;
+      pkgQuantities[pkgId] = cur;
+      const totalEl = document.getElementById("total-" + pkgId);
+      if (totalEl) totalEl.textContent = (cur * unitPrice).toLocaleString() + " ج.س";
+    }
+
+    function renderAll() {
+      if (!currentReseller) {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
+      }
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("resellerNameLabel").textContent = currentReseller.name;
+
+      if (!cloudState) return;
+      const rObj = (cloudState.resellers || []).find(r => String(r.id) === String(currentReseller.id) || r.name === currentReseller.name);
+      if (rObj) {
+        document.getElementById("resellerBalance").textContent = Number(rObj.balance || 0).toLocaleString();
+      }
+
+      const pkgs = cloudState.packages || [];
+      const batches = cloudState.batches || [];
+      const listEl = document.getElementById("packagesList");
+      if (pkgs.length === 0) {
+        listEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>لا توجد باقات متاحة حالياً.</p>";
+      } else {
+        listEl.innerHTML = pkgs.map(pkg => {
+          let stockCount = 0;
+          batches.forEach(b => {
+            if ((b.profile && pkg.profile && b.profile === pkg.profile) || b.packageName === pkg.name || b.packageId === pkg.id) {
+              stockCount += Array.isArray(b.codes) ? b.codes.length : 0;
+            }
+          });
+          const unitPrice = Number(pkg.price || 0);
+          let curQty = Number(pkgQuantities[pkg.id] || 1);
+          if (stockCount > 0 && curQty > stockCount) curQty = stockCount;
+          if (curQty < 1) curQty = 1;
+          pkgQuantities[pkg.id] = curQty;
+
+          return `
+            <div class="pkg-item">
+              <div class="pkg-top">
+                <div class="pkg-info">
+                  <h3>${pkg.name}</h3>
+                  <p>السعر: ${unitPrice.toLocaleString()} ج.س • ${pkg.duration || ""}</p>
+                </div>
+                <span class="pkg-stock ${stockCount === 0 ? 'empty' : ''}">المتاح: ${stockCount}</span>
+              </div>
+              <div class="pkg-controls">
+                <div class="qty-box">
+                  <button type="button" class="qty-btn" onclick="changeQty('${pkg.id}', -1, ${stockCount}, ${unitPrice})" ${stockCount === 0 ? 'disabled' : ''}>−</button>
+                  <input type="number" class="qty-input" id="qty-${pkg.id}" value="${curQty}" min="1" max="${Math.max(stockCount, 1)}"
+                    oninput="onQtyInput('${pkg.id}', this.value, ${stockCount}, ${unitPrice})" ${stockCount === 0 ? 'disabled' : ''} />
+                  <button type="button" class="qty-btn" onclick="changeQty('${pkg.id}', 1, ${stockCount}, ${unitPrice})" ${stockCount === 0 ? 'disabled' : ''}>+</button>
+                </div>
+                <div class="total-label">
+                  الإجمالي<br/>
+                  <span class="total-val" id="total-${pkg.id}">${(curQty * unitPrice).toLocaleString()} ج.س</span>
+                </div>
+                <button type="button" class="btn btn-gold" style="width:auto;margin:0;padding:10px 14px;font-size:13px;"
+                  ${stockCount === 0 ? 'disabled style="opacity:0.4;"' : ''}
+                  onclick="drawVouchers('${pkg.id}')">سحب</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const histEl = document.getElementById("historyList");
+      if (localHistory.length === 0) {
+        histEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>لا توجد عمليات مسحوبة في هذا الجهاز بعد.</p>";
+      } else {
+        histEl.innerHTML = localHistory.slice(0, 30).map((item, idx) => `
+          <div class="voucher-card">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;">
+              <span>${item.pkgName}</span>
+              <span>${item.time}</span>
+            </div>
+            <div class="voucher-code">${item.code}</div>
+            <div class="actions-row">
+              <button type="button" class="btn btn-outline" onclick="copyText('${item.code}')">نسخ</button>
+              <button type="button" class="btn btn-whatsapp" onclick="shareBatchWA(['${item.code}'],'${item.pkgName}')">واتساب</button>
+              <button type="button" class="btn btn-blue" onclick="exportVouchersPDF(['${item.code}'],'${item.pkgName}')">PDF</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function drawVouchers(pkgId) {
+      if (!currentReseller) return;
+      const qtyInput = document.getElementById("qty-" + pkgId);
+      const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : (pkgQuantities[pkgId] || 1), 10) || 1);
+      showToast(`جاري سحب ${qty} كرت...`);
+
+      try {
+        let drawnCodes = [];
+        let drawnPkgName = "";
+        let totalCost = 0;
+
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(stateRef);
+          if (!snap.exists) throw new Error("المستند غير موجود");
+          const data = snap.data();
+          const pkgs = data.packages || [];
+          const pkg = pkgs.find(p => String(p.id) === String(pkgId));
+          if (!pkg) throw new Error("الباقة غير موجودة");
+
+          const resellers = Array.isArray(data.resellers) ? [...data.resellers] : [];
+          const rIdx = resellers.findIndex(r => String(r.id) === String(currentReseller.id) || r.name === currentReseller.name);
+          if (rIdx === -1) throw new Error("حساب الموزع غير موجود");
+
+          const unitPrice = Number(pkg.price || 0);
+          totalCost = unitPrice * qty;
+          const bal = Number(resellers[rIdx].balance || 0);
+          if (bal < totalCost) throw new Error(`رصيدك غير كافٍ! المطلوب ${totalCost.toLocaleString()} ج.س`);
+
+          const batches = Array.isArray(data.batches) ? JSON.parse(JSON.stringify(data.batches)) : [];
+          let remaining = qty;
+
+          for (let i = 0; i < batches.length && remaining > 0; i++) {
+            const b = batches[i];
+            const matches = (b.profile && pkg.profile && b.profile === pkg.profile) || b.packageName === pkg.name || b.packageId === pkg.id;
+            if (matches && Array.isArray(b.codes) && b.codes.length > 0) {
+              const take = Math.min(remaining, b.codes.length);
+              const taken = b.codes.splice(0, take);
+              drawnCodes.push(...taken);
+              remaining -= take;
+            }
+          }
+
+          if (drawnCodes.length < qty) {
+            throw new Error(`المتوفر حالياً ${drawnCodes.length} كرت فقط من أصل ${qty}`);
+          }
+
+          drawnPkgName = pkg.name;
+          resellers[rIdx].balance = bal - totalCost;
+          tx.update(stateRef, { batches, resellers });
+        });
+
+        if (drawnCodes.length > 0) {
+          lastDrawnCodes = drawnCodes;
+          lastDrawnPkg = drawnPkgName;
+
+          const nowStr = new Date().toLocaleString("ar-SD");
+          drawnCodes.forEach(c => {
+            localHistory.unshift({ code: c, pkgName: drawnPkgName, time: nowStr });
+          });
+          localStorage.setItem("gtc_reseller_history", JSON.stringify(localHistory.slice(0, 100)));
+
+          document.getElementById("lastBatchCount").textContent = drawnCodes.length;
+          document.getElementById("lastBatchPkgName").textContent = drawnPkgName;
+          document.getElementById("lastBatchGrid").innerHTML = drawnCodes.map(c => `<div class="voucher-mini">${c}</div>`).join("");
+          document.getElementById("lastDrawnCard").classList.remove("hidden");
+
+          document.getElementById("resultModalInfo").textContent =
+            `تم سحب (${drawnCodes.length}) كرت من باقة "${drawnPkgName}" بإجمالي ${totalCost.toLocaleString()} ج.س`;
+          document.getElementById("resultModalGrid").innerHTML = drawnCodes.map(c => `<div class="voucher-mini">${c}</div>`).join("");
+          document.getElementById("resultModal").classList.remove("hidden");
+
+          showToast(`تم سحب ${drawnCodes.length} كرت بنجاح!`);
+          renderAll();
+        }
+      } catch (err) {
+        showToast(err.message || "فشل سحب الكروت");
+      }
+    }
+
+    function shareBatchWA(codes, pkgName) {
+      if (!codes || !codes.length) return;
+      const lines = codes.map((c, i) => `${i + 1}) ${c}`).join("%0A");
+      const msg = `كروت شبكة GTC Network%0Aالباقة: ${pkgName}%0Aالعدد: ${codes.length}%0A---------%0A${lines}`;
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    }
+
+    function sendTopupWA() {
+      const amt = document.getElementById("topupAmount").value.trim();
+      const ref = document.getElementById("topupRef").value.trim();
+      if (!amt) return showToast("أدخل المبلغ المحوّل أولاً");
+      const name = currentReseller ? currentReseller.name : "موزع";
+      const msg = `السلام عليكم، تم تحويل مبلغ شحن رصيد لحساب الموزع:%0A- الاسم: ${name}%0A- المبلغ: ${amt} ج.س%0A- رقم العملية: ${ref || "مرفق في الإشعار"}`;
+      window.open(`https://wa.me/${ADMIN_WA}?text=${msg}`, "_blank");
+    }
+
+    function exportVouchersPDF(codes, pkgName) {
+      if (!codes || !codes.length) return showToast("لا توجد كروت للتصدير");
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          return showToast("مكتبة PDF لم تكتمل، تأكد من الاتصال بالإنترنت");
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+        doc.setFillColor(15, 23, 42);
+        doc.rect(0, 0, 210, 28, "F");
+        doc.setTextColor(212, 175, 55);
+        doc.setFontSize(18);
+        doc.text("GTC Network - Vouchers", 105, 13, { align: "center" });
+        doc.setTextColor(248, 250, 252);
+        doc.setFontSize(10);
+        const dateStr = new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        doc.text(`Count: ${codes.length}  |  Date: ${dateStr}`, 105, 22, { align: "center" });
+
+        const startX = 12;
+        const startY = 38;
+        const boxW = 58;
+        const boxH = 26;
+        const gapX = 6;
+        const gapY = 6;
+
+        let col = 0;
+        let row = 0;
+        codes.forEach((code, idx) => {
+          let x = startX + col * (boxW + gapX);
+          let y = startY + row * (boxH + gapY);
+
+          if (y + boxH > 282) {
+            doc.addPage();
+            row = 0;
+            col = 0;
+            x = startX;
+            y = 18;
+          }
+
+          doc.setDrawColor(212, 175, 55);
+          doc.setLineWidth(0.6);
+          doc.roundedRect(x, y, boxW, boxH, 3, 3);
+
+          doc.setTextColor(100, 116, 139);
+          doc.setFontSize(8);
+          doc.text(`GTC Wi-Fi  #${idx + 1}`, x + boxW / 2, y + 7, { align: "center" });
+
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(14);
+          doc.text(String(code), x + boxW / 2, y + 17, { align: "center" });
+
+          doc.setTextColor(100, 116, 139);
+          doc.setFontSize(7);
+          doc.text("Thank you for choosing GTC", x + boxW / 2, y + 23, { align: "center" });
+
+          col++;
+          if (col === 3) {
+            col = 0;
+            row++;
+          }
+        });
+
+        const fileName = `GTC_Vouchers_${codes.length}_${Date.now()}.pdf`;
+        doc.save(fileName);
+        showToast("تم حفظ ملف PDF بنجاح!");
+      } catch (e) {
+        console.error(e);
+        showToast("حدث خطأ أثناء إنشاء PDF");
+      }
+    }
+
+    function exportAllHistoryPDF() {
+      if (!localHistory.length) return showToast("السجل فارغ حالياً");
+      const codes = localHistory.slice(0, 60).map(i => i.code);
+      exportVouchersPDF(codes, "GTC History");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
