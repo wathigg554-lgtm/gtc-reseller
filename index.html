@@ -163,7 +163,7 @@
   <header>
     <div class="brand">
       <h1>GTC Network</h1>
-      <span>تطبيق الموزعين • الإصدار v11</span>
+      <span>تطبيق الموزعين • الإصدار v12</span>
     </div>
     <div id="connStatus" class="status-badge">متصل</div>
   </header>
@@ -177,7 +177,7 @@
       <label>كلمة المرور</label>
       <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginReseller()" />
       <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
-      <div class="ver-tag">GTC Network Reseller App • v11</div>
+      <div class="ver-tag">GTC Network Reseller App • v12</div>
     </div>
 
     <!-- Main App View -->
@@ -253,7 +253,7 @@
       </div>
 
       <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
-      <div class="ver-tag">GTC Network • الإصدار v11 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
+      <div class="ver-tag">GTC Network • الإصدار v12 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
     </div>
   </div>
 
@@ -295,7 +295,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const APP_VERSION = 11;
+    const APP_VERSION = 12;
     const ADMIN_WA = "249911603582";
 
     const firebaseConfig = {
@@ -466,7 +466,7 @@
       const inputEl = document.getElementById("qty-" + pkgId);
       const totalEl = document.getElementById("total-" + pkgId);
       if (inputEl) inputEl.value = cur;
-      if (totalEl) totalEl.textContent = (cur * unitPrice).toLocaleString() + " ج.س";
+      if (totalEl) totalEl.textContent = (cur * unitPrice).toLocaleString("en-US") + " ج.س";
     }
 
     function onQtyInput(pkgId, val, maxStock, unitPrice) {
@@ -475,7 +475,7 @@
       if (maxStock > 0 && cur > maxStock) cur = maxStock;
       pkgQuantities[pkgId] = cur;
       const totalEl = document.getElementById("total-" + pkgId);
-      if (totalEl) totalEl.textContent = (cur * unitPrice).toLocaleString() + " ج.س";
+      if (totalEl) totalEl.textContent = (cur * unitPrice).toLocaleString("en-US") + " ج.س";
     }
 
     function renderAll() {
@@ -491,7 +491,7 @@
       if (!cloudState) return;
       const rObj = (cloudState.resellers || []).find(r => String(r.id) === String(currentReseller.id) || r.name === currentReseller.name);
       if (rObj) {
-        document.getElementById("resellerBalance").textContent = Number(rObj.balance || 0).toLocaleString();
+        document.getElementById("resellerBalance").textContent = Number(rObj.balance || 0).toLocaleString("en-US");
       }
 
       const pkgs = cloudState.packages || [];
@@ -518,7 +518,7 @@
               <div class="pkg-top">
                 <div class="pkg-info">
                   <h3>${pkg.name}</h3>
-                  <p>السعر: ${unitPrice.toLocaleString()} ج.س • ${pkg.duration || ""}</p>
+                  <p>السعر: ${unitPrice.toLocaleString("en-US")} ج.س • ${pkg.duration || ""}</p>
                 </div>
                 <span class="pkg-stock ${stockCount === 0 ? 'empty' : ''}">المتاح: ${stockCount}</span>
               </div>
@@ -531,7 +531,7 @@
                 </div>
                 <div class="total-label">
                   الإجمالي<br/>
-                  <span class="total-val" id="total-${pkg.id}">${(curQty * unitPrice).toLocaleString()} ج.س</span>
+                  <span class="total-val" id="total-${pkg.id}">${(curQty * unitPrice).toLocaleString("en-US")} ج.س</span>
                 </div>
                 <button type="button" class="btn btn-gold" style="width:auto;margin:0;padding:10px 14px;font-size:13px;"
                   ${stockCount === 0 ? 'disabled style="opacity:0.4;"' : ''}
@@ -598,7 +598,7 @@
 
       // تأكيد سريع قبل السحب للكميات الكبيرة (أكثر من 5 كروت)
       if (pkgObj && qty > 5) {
-        const estTotal = (Number(pkgObj.price || 0) * qty).toLocaleString();
+        const estTotal = (Number(pkgObj.price || 0) * qty).toLocaleString("en-US");
         const ok = confirm(`تأكيد السحب:\nالباقة: ${pkgObj.name}\nالعدد: ${qty} كرت\nالإجمالي: ${estTotal} ج.س`);
         if (!ok) return;
       }
@@ -609,6 +609,8 @@
         let drawnCodes = [];
         let drawnPkgName = "";
         let totalCost = 0;
+        let balBefore = 0;
+        let balAfter = 0;
         const nowStr = new Date().toLocaleString("ar-SD");
 
         await db.runTransaction(async (tx) => {
@@ -626,7 +628,9 @@
           const unitPrice = Number(pkg.price || 0);
           totalCost = unitPrice * qty;
           const bal = Number(resellers[rIdx].balance || 0);
-          if (bal < totalCost) throw new Error(`رصيدك غير كافٍ! المطلوب ${totalCost.toLocaleString()} ج.س`);
+          if (bal < totalCost) throw new Error(`رصيدك غير كافٍ! المطلوب ${totalCost.toLocaleString("en-US")} ج.س`);
+          balBefore = bal;
+          balAfter = bal - totalCost;
 
           const batches = Array.isArray(data.batches) ? JSON.parse(JSON.stringify(data.batches)) : [];
           let remaining = qty;
@@ -671,12 +675,13 @@
           document.getElementById("lastBatchGrid").innerHTML = drawnCodes.map(c => `<div class="voucher-mini">${c}</div>`).join("");
           document.getElementById("lastDrawnCard").classList.remove("hidden");
 
-          document.getElementById("resultModalInfo").textContent =
-            `تم سحب (${drawnCodes.length}) كرت من باقة "${drawnPkgName}" بإجمالي ${totalCost.toLocaleString()} ج.س`;
+          document.getElementById("resultModalInfo").innerHTML =
+            `تم سحب (${drawnCodes.length}) كرت من باقة "<strong>${drawnPkgName}</strong>" بإجمالي <strong>${totalCost.toLocaleString("en-US")} ج.س</strong><br/>` +
+            `<span style="color:#94a3b8;font-size:12px;">الرصيد قبل: <strong dir="ltr">${balBefore.toLocaleString("en-US")}</strong> ج.س ← بعد: <strong dir="ltr" style="color:#22c55e;">${balAfter.toLocaleString("en-US")}</strong> ج.س</span>`;
           document.getElementById("resultModalGrid").innerHTML = drawnCodes.map(c => `<div class="voucher-mini">${c}</div>`).join("");
           document.getElementById("resultModal").classList.remove("hidden");
 
-          showToast(`تم سحب ${drawnCodes.length} كرت بنجاح!`);
+          showToast(`تم سحب ${drawnCodes.length} كرت | الرصيد: ${balBefore.toLocaleString("en-US")} ← ${balAfter.toLocaleString("en-US")}`);
           renderAll();
         }
       } catch (err) {
