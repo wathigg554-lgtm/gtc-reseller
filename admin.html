@@ -220,6 +220,17 @@
     <!-- تبويب: الموزعين وسجل الشحن -->
     <div id="tab-resellers" class="hidden">
       <div class="card">
+        <div class="card-title">
+          <span>📲 رابط تطبيق الموزعين (للموزعين الجدد)</span>
+          <span id="resAppVerBadge" class="badge badge-green">v11</span>
+        </div>
+        <input type="text" id="resAppLinkPreview" readonly dir="ltr" style="text-align:left;font-size:12px;color:var(--gold);" />
+        <div class="actions" style="margin-top:10px;">
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="copyResellerAppLink()">نسخ الرابط</button>
+          <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="shareResellerAppLinkWA()">إرسال عبر واتساب</button>
+        </div>
+      </div>
+      <div class="card">
         <div class="card-title">إضافة موزع جديد</div>
         <div class="grid-2">
           <div>
@@ -343,7 +354,7 @@
     topupLogs: [],
     adminPin: "1234",
     lowStockLimit: 10,
-    latestVersion: 10,
+    latestVersion: 11,
     updateUrl: "",
     forceUpdate: false
   };
@@ -386,7 +397,33 @@
       isUnlocked = true;
       sessionStorage.setItem("gtc_admin_unlocked", "1");
       document.getElementById("pinInput").value = "";
-      applyLockUI();
+      function getResellerAppLink() {
+    return (cloudState.updateUrl || "").trim() || "https://wathigg554-lgtm.github.io/gtc-reseller/index.html";
+  }
+
+  function copyResellerAppLink() {
+    const link = getResellerAppLink();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link).then(() => showToast("تم نسخ رابط التطبيق"));
+    } else {
+      const el = document.createElement("textarea");
+      el.value = link;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+      showToast("تم نسخ رابط التطبيق");
+    }
+  }
+
+  function shareResellerAppLinkWA() {
+    const link = getResellerAppLink();
+    const ver = cloudState.latestVersion || 11;
+    const msg = `تطبيق موزعي شبكة GTC Network (الإصدار v${ver})%0Aرابط التطبيق:%0A${link}`;
+    window.open(`https://wa.me/?text=${msg}`, "_blank");
+  }
+
+  applyLockUI();
       showToast("تم فتح لوحة الإدارة");
     } else {
       showToast("رمز المرور غير صحيح");
@@ -415,7 +452,7 @@
       topupLogs: Array.isArray(data.topupLogs) ? data.topupLogs : [],
       adminPin: data.adminPin ? String(data.adminPin) : "1234",
       lowStockLimit: Number(data.lowStockLimit) > 0 ? Number(data.lowStockLimit) : 10,
-      latestVersion: Number(data.latestVersion || 10),
+      latestVersion: Number(data.latestVersion || 11),
       updateUrl: String(data.updateUrl || ""),
       forceUpdate: Boolean(data.forceUpdate)
     };
@@ -539,10 +576,13 @@
         </div>`).join("");
     }
 
-    document.getElementById("cfgLatestVer").value = cloudState.latestVersion || 10;
+    document.getElementById("cfgLatestVer").value = cloudState.latestVersion || 11;
     document.getElementById("cfgLowStock").value = cloudState.lowStockLimit || 10;
     document.getElementById("cfgUpdateUrl").value = cloudState.updateUrl || "";
     document.getElementById("cfgForceUpdate").checked = Boolean(cloudState.forceUpdate);
+    const appLink = (cloudState.updateUrl || "").trim() || "https://wathigg554-lgtm.github.io/gtc-reseller/index.html";
+    document.getElementById("resAppVerBadge").textContent = "v" + (cloudState.latestVersion || 11);
+    document.getElementById("resAppLinkPreview").value = appLink;
   }
 
   function updateReadyCount() {
@@ -611,7 +651,6 @@
           const snap = await tx.get(stateRef);
           if (!snap.exists) throw new Error("المستند غير موجود");
           const data = snap.data() || {};
-          // تنظيف الدفعات الفارغة تلقائياً أثناء الرفع
           const batches = (Array.isArray(data.batches) ? JSON.parse(JSON.stringify(data.batches)) : [])
             .filter(b => Array.isArray(b.codes) && b.codes.length > 0);
 
@@ -751,7 +790,7 @@
   }
 
   async function saveUpdateSettings() {
-    const latestVersion = Number(document.getElementById("cfgLatestVer").value) || 10;
+    const latestVersion = Number(document.getElementById("cfgLatestVer").value) || 11;
     const lowStockLimit = Math.max(1, Number(document.getElementById("cfgLowStock").value) || 10);
     const updateUrl = document.getElementById("cfgUpdateUrl").value.trim();
     const forceUpdate = document.getElementById("cfgForceUpdate").checked;
