@@ -163,7 +163,7 @@
   <header>
     <div class="brand">
       <h1>GTC Network</h1>
-      <span>تطبيق الموزعين • الإصدار v14</span>
+      <span>تطبيق الموزعين • الإصدار v15</span>
     </div>
     <div id="connStatus" class="status-badge">متصل</div>
   </header>
@@ -177,7 +177,7 @@
       <label>كلمة المرور</label>
       <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginReseller()" />
       <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
-      <div class="ver-tag">GTC Network Reseller App • v14</div>
+      <div class="ver-tag">GTC Network Reseller App • v15</div>
     </div>
 
     <!-- Main App View -->
@@ -253,7 +253,7 @@
       </div>
 
       <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
-      <div class="ver-tag">GTC Network • الإصدار v14 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
+      <div class="ver-tag">GTC Network • الإصدار v15 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
     </div>
   </div>
 
@@ -298,6 +298,22 @@
     </div>
   </div>
 
+  <!-- In-App PDF Preview & Share Modal -->
+  <div id="pdfPreviewModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:460px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:16px;">📄 معاينة الكروت (PDF)</h2>
+        <button type="button" class="copy-pill" onclick="document.getElementById('pdfPreviewModal').classList.add('hidden')">إغلاق ✖</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+        <button type="button" class="btn btn-whatsapp" style="margin:0;padding:9px 4px;font-size:12px;" onclick="shareBatchWA(pendingPdf.codes, pendingPdf.pkgName)">واتساب</button>
+        <button type="button" class="btn btn-blue" style="margin:0;padding:9px 4px;font-size:12px;" onclick="pdfActionShare()">مشاركة الملف</button>
+        <button type="button" class="btn btn-gold" style="margin:0;padding:9px 4px;font-size:12px;" onclick="pdfActionDownload()">تنزيل PDF</button>
+      </div>
+      <div id="pdfPreviewBody" style="background:#fff;color:#0f172a;border-radius:10px;padding:10px;max-height:58vh;overflow-y:auto;text-align:center;"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <!-- Firebase Compat SDK -->
@@ -307,7 +323,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const APP_VERSION = 14;
+    const APP_VERSION = 15;
     const ADMIN_WA = "249911603582";
 
     const firebaseConfig = {
@@ -831,9 +847,20 @@
         }
 
         pendingPdf = { doc, blob: pdfBlob, file: pdfFile, fileName, codes: [...codes], pkgName: pkgName || "GTC Vouchers" };
-        document.getElementById("pdfOptionsInfo").textContent =
-          `تم تجهيز ملف (${codes.length} كرت) — اختر طريقة الحفظ أو المشاركة:`;
-        document.getElementById("pdfOptionsModal").classList.remove("hidden");
+        const cardsHtml = codes.map((c, i) => `
+          <div style="border:1.5px solid #d4af37;border-radius:6px;padding:8px 4px;text-align:center;">
+            <div style="font-size:9px;color:#64748b;">GTC Wi-Fi #${i + 1}</div>
+            <div style="font-size:14px;font-weight:bold;font-family:monospace;margin:4px 0;">${c}</div>
+          </div>
+        `).join("");
+        document.getElementById("pdfPreviewBody").innerHTML = `
+          <div style="background:#0f172a;color:#d4af37;padding:8px;border-radius:6px;margin-bottom:8px;">
+            <div style="font-weight:bold;font-size:14px;">GTC Network - Vouchers</div>
+            <div style="color:#f8fafc;font-size:10px;">${pkgName || "GTC"} • Count: ${codes.length}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${cardsHtml}</div>
+        `;
+        document.getElementById("pdfPreviewModal").classList.remove("hidden");
       } catch (e) {
         console.error(e);
         showToast("حدث خطأ أثناء إنشاء PDF");
@@ -864,8 +891,27 @@
     function pdfActionDownload() {
       if (!pendingPdf.doc) return;
       document.getElementById("pdfOptionsModal").classList.add("hidden");
-      pendingPdf.doc.save(pendingPdf.fileName);
-      showToast("تم إرسال الملف للتنزيل (تحقق من مجلد التنزيلات)");
+      try {
+        // استخدام رابط البيانات Base64 لتحسين التوافق مع WebView (مثل WebIntoApp / KrooT 2027)
+        const dataUri = pendingPdf.doc.output("datauristring");
+        const a = document.createElement("a");
+        a.href = dataUri;
+        a.download = pendingPdf.fileName;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+        }, 500);
+        showToast("تم إرسال ملف PDF للتنزيل (تحقق من مجلد التنزيلات)");
+      } catch (e) {
+        try {
+          pendingPdf.doc.save(pendingPdf.fileName);
+          showToast("جاري تنزيل ملف PDF...");
+        } catch (err) {
+          showToast("تعذر التنزيل المباشر داخل التطبيق، جرب زر مشاركة الملف أو واتساب");
+        }
+      }
     }
 
     function pdfActionPrint() {
