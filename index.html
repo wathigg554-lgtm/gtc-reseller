@@ -163,7 +163,7 @@
   <header>
     <div class="brand">
       <h1>GTC Network</h1>
-      <span>تطبيق الموزعين • الإصدار v13</span>
+      <span>تطبيق الموزعين • الإصدار v14</span>
     </div>
     <div id="connStatus" class="status-badge">متصل</div>
   </header>
@@ -177,7 +177,7 @@
       <label>كلمة المرور</label>
       <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginReseller()" />
       <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
-      <div class="ver-tag">GTC Network Reseller App • v13</div>
+      <div class="ver-tag">GTC Network Reseller App • v14</div>
     </div>
 
     <!-- Main App View -->
@@ -253,7 +253,7 @@
       </div>
 
       <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
-      <div class="ver-tag">GTC Network • الإصدار v13 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
+      <div class="ver-tag">GTC Network • الإصدار v14 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
     </div>
   </div>
 
@@ -286,6 +286,18 @@
     </div>
   </div>
 
+  <!-- PDF Options Modal -->
+  <div id="pdfOptionsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2>📄 حفظ / مشاركة ملف PDF</h2>
+      <p id="pdfOptionsInfo">اختر طريقة حفظ أو مشاركة ملف الكروت:</p>
+      <button type="button" class="btn btn-whatsapp" onclick="pdfActionShare()">📲 مشاركة / حفظ في الملفات (الأفضل للأندرويد)</button>
+      <button type="button" class="btn btn-blue" onclick="pdfActionDownload()">⬇️ تنزيل مباشر إلى مجلد التنزيلات (Downloads)</button>
+      <button type="button" class="btn btn-gold" onclick="pdfActionPrint()">🖨️ فتح للطباعة / حفظ كـ PDF وتحديد المجلد</button>
+      <button type="button" class="btn btn-outline" style="margin-top:10px;" onclick="document.getElementById('pdfOptionsModal').classList.add('hidden')">إغلاق</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <!-- Firebase Compat SDK -->
@@ -295,7 +307,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const APP_VERSION = 13;
+    const APP_VERSION = 14;
     const ADMIN_WA = "249911603582";
 
     const firebaseConfig = {
@@ -744,6 +756,8 @@
       window.open(`https://wa.me/${ADMIN_WA}?text=${msg}`, "_blank");
     }
 
+    let pendingPdf = { doc: null, blob: null, file: null, fileName: "", codes: [], pkgName: "" };
+
     function exportVouchersPDF(codes, pkgName) {
       if (!codes || !codes.length) return showToast("لا توجد كروت للتصدير");
       try {
@@ -809,32 +823,94 @@
 
         const fileName = `GTC_Vouchers_${codes.length}_${Date.now()}.pdf`;
         const pdfBlob = doc.output("blob");
-        const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
-
-        // 1. المشاركة/الحفظ المباشر عبر نافذة أندرويد (الأفضل لتطبيقات WebView مثل KrooT 2027)
-        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-          navigator.share({
-            files: [pdfFile],
-            title: fileName,
-            text: `كروت شبكة GTC Network (${codes.length} كرت)`
-          }).then(() => {
-            showToast("تمت مشاركة/حفظ ملف PDF بنجاح!");
-          }).catch((err) => {
-            if (err && err.name !== "AbortError") {
-              doc.save(fileName);
-              showToast("جاري تنزيل ملف PDF...");
-            }
-          });
-          return;
+        let pdfFile = null;
+        try {
+          pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+        } catch (e) {
+          pdfFile = null;
         }
 
-        // 2. التنزيل المباشر للمتصفحات العادية
-        doc.save(fileName);
-        showToast("تم إرسال الملف للتنزيل (تحقق من مجلد التنزيلات)");
+        pendingPdf = { doc, blob: pdfBlob, file: pdfFile, fileName, codes: [...codes], pkgName: pkgName || "GTC Vouchers" };
+        document.getElementById("pdfOptionsInfo").textContent =
+          `تم تجهيز ملف (${codes.length} كرت) — اختر طريقة الحفظ أو المشاركة:`;
+        document.getElementById("pdfOptionsModal").classList.remove("hidden");
       } catch (e) {
         console.error(e);
         showToast("حدث خطأ أثناء إنشاء PDF");
       }
+    }
+
+    function pdfActionShare() {
+      if (!pendingPdf.file && !pendingPdf.doc) return;
+      document.getElementById("pdfOptionsModal").classList.add("hidden");
+      if (pendingPdf.file && navigator.canShare && navigator.canShare({ files: [pendingPdf.file] })) {
+        navigator.share({
+          files: [pendingPdf.file],
+          title: pendingPdf.fileName,
+          text: `كروت شبكة GTC Network (${pendingPdf.codes.length} كرت)`
+        }).then(() => {
+          showToast("تمت مشاركة/حفظ ملف PDF بنجاح!");
+        }).catch((err) => {
+          if (err && err.name !== "AbortError") {
+            pdfActionDownload();
+          }
+        });
+      } else {
+        showToast("المشاركة المباشرة غير مدعومة هنا، جاري التنزيل...");
+        pdfActionDownload();
+      }
+    }
+
+    function pdfActionDownload() {
+      if (!pendingPdf.doc) return;
+      document.getElementById("pdfOptionsModal").classList.add("hidden");
+      pendingPdf.doc.save(pendingPdf.fileName);
+      showToast("تم إرسال الملف للتنزيل (تحقق من مجلد التنزيلات)");
+    }
+
+    function pdfActionPrint() {
+      if (!pendingPdf.codes || !pendingPdf.codes.length) return;
+      document.getElementById("pdfOptionsModal").classList.add("hidden");
+      const dateStr = new Date().toLocaleDateString("en-GB") + " " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      const cardsHtml = pendingPdf.codes.map((c, i) => `
+        <div class="v-box">
+          <div class="v-top">GTC Wi-Fi #${i + 1}</div>
+          <div class="v-code">${c}</div>
+          <div class="v-bot">Thank you for choosing GTC</div>
+        </div>
+      `).join("");
+      const win = window.open("", "_blank");
+      if (!win) return showToast("يرجى السماح بالنوافذ المنبثقة للطباعة");
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${pendingPdf.fileName}</title>
+          <style>
+            @page { size: A4 portrait; margin: 10mm; }
+            body { font-family: Arial, sans-serif; margin: 0; color: #0f172a; }
+            .hdr { background: #0f172a; color: #d4af37; text-align: center; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
+            .hdr h2 { margin: 0 0 4px; font-size: 18px; }
+            .hdr p { margin: 0; color: #f8fafc; font-size: 11px; }
+            .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .v-box { border: 1.5px solid #d4af37; border-radius: 6px; padding: 10px 6px; text-align: center; page-break-inside: avoid; }
+            .v-top { font-size: 9px; color: #64748b; }
+            .v-code { font-size: 16px; font-weight: bold; font-family: monospace; margin: 6px 0; color: #0f172a; }
+            .v-bot { font-size: 8px; color: #64748b; }
+          </style>
+        </head>
+        <body>
+          <div class="hdr">
+            <h2>GTC Network - Vouchers</h2>
+            <p>Count: ${pendingPdf.codes.length} | Date: ${dateStr}</p>
+          </div>
+          <div class="grid">${cardsHtml}</div>
+          <script>window.onload = function(){ window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     function exportAllHistoryPDF() {
