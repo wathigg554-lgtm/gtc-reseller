@@ -163,7 +163,7 @@
   <header>
     <div class="brand">
       <h1>GTC Network</h1>
-      <span>تطبيق الموزعين • الإصدار v12</span>
+      <span>تطبيق الموزعين • الإصدار v13</span>
     </div>
     <div id="connStatus" class="status-badge">متصل</div>
   </header>
@@ -177,7 +177,7 @@
       <label>كلمة المرور</label>
       <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginReseller()" />
       <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
-      <div class="ver-tag">GTC Network Reseller App • v12</div>
+      <div class="ver-tag">GTC Network Reseller App • v13</div>
     </div>
 
     <!-- Main App View -->
@@ -253,7 +253,7 @@
       </div>
 
       <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
-      <div class="ver-tag">GTC Network • الإصدار v12 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
+      <div class="ver-tag">GTC Network • الإصدار v13 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
     </div>
   </div>
 
@@ -295,7 +295,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const APP_VERSION = 12;
+    const APP_VERSION = 13;
     const ADMIN_WA = "249911603582";
 
     const firebaseConfig = {
@@ -808,8 +808,29 @@
         });
 
         const fileName = `GTC_Vouchers_${codes.length}_${Date.now()}.pdf`;
+        const pdfBlob = doc.output("blob");
+        const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+
+        // 1. المشاركة/الحفظ المباشر عبر نافذة أندرويد (الأفضل لتطبيقات WebView مثل KrooT 2027)
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          navigator.share({
+            files: [pdfFile],
+            title: fileName,
+            text: `كروت شبكة GTC Network (${codes.length} كرت)`
+          }).then(() => {
+            showToast("تمت مشاركة/حفظ ملف PDF بنجاح!");
+          }).catch((err) => {
+            if (err && err.name !== "AbortError") {
+              doc.save(fileName);
+              showToast("جاري تنزيل ملف PDF...");
+            }
+          });
+          return;
+        }
+
+        // 2. التنزيل المباشر للمتصفحات العادية
         doc.save(fileName);
-        showToast("تم حفظ ملف PDF بنجاح!");
+        showToast("تم إرسال الملف للتنزيل (تحقق من مجلد التنزيلات)");
       } catch (e) {
         console.error(e);
         showToast("حدث خطأ أثناء إنشاء PDF");
