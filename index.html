@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GTC Network - تطبيق الموزعين</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d4af37" />
   <style>
     :root {
       --bg: #0f172a;
@@ -163,7 +165,7 @@
   <header>
     <div class="brand">
       <h1>GTC Network</h1>
-      <span>تطبيق الموزعين • الإصدار v16</span>
+      <span>تطبيق الموزعين • الإصدار v17</span>
     </div>
     <div id="connStatus" class="status-badge">متصل</div>
   </header>
@@ -177,7 +179,7 @@
       <label>كلمة المرور</label>
       <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginReseller()" />
       <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
-      <div class="ver-tag">GTC Network Reseller App • v16</div>
+      <div class="ver-tag">GTC Network Reseller App • v17</div>
     </div>
 
     <!-- Main App View -->
@@ -253,7 +255,7 @@
       </div>
 
       <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
-      <div class="ver-tag">GTC Network • الإصدار v16 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
+      <div class="ver-tag">GTC Network • الإصدار v17 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
     </div>
   </div>
 
@@ -323,7 +325,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const APP_VERSION = 16;
+    const APP_VERSION = 17;
     const ADMIN_WA = "249911603582";
 
     const firebaseConfig = {
@@ -757,7 +759,12 @@
         <body>
           ${rows}
           <script>window.onload = function(){ window.print(); };<\/script>
-        </body>
+          <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(console.error);
+    }
+  </script>
+</body>
         </html>
       `);
       win.document.close();
