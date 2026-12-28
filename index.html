@@ -163,7 +163,7 @@
   <header>
     <div class="brand">
       <h1>GTC Network</h1>
-      <span>تطبيق الموزعين • الإصدار v15</span>
+      <span>تطبيق الموزعين • الإصدار v16</span>
     </div>
     <div id="connStatus" class="status-badge">متصل</div>
   </header>
@@ -177,7 +177,7 @@
       <label>كلمة المرور</label>
       <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') loginReseller()" />
       <button type="button" class="btn btn-gold" onclick="loginReseller()">دخول إلى الحساب</button>
-      <div class="ver-tag">GTC Network Reseller App • v15</div>
+      <div class="ver-tag">GTC Network Reseller App • v16</div>
     </div>
 
     <!-- Main App View -->
@@ -253,7 +253,7 @@
       </div>
 
       <button type="button" class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
-      <div class="ver-tag">GTC Network • الإصدار v15 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
+      <div class="ver-tag">GTC Network • الإصدار v16 (مزامنة سحابية + بحث + طباعة حرارية + تأكيد السحب)</div>
     </div>
   </div>
 
@@ -323,7 +323,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const APP_VERSION = 15;
+    const APP_VERSION = 16;
     const ADMIN_WA = "249911603582";
 
     const firebaseConfig = {
@@ -891,26 +891,37 @@
     function pdfActionDownload() {
       if (!pendingPdf.doc) return;
       document.getElementById("pdfOptionsModal").classList.add("hidden");
-      try {
-        // استخدام رابط البيانات Base64 لتحسين التوافق مع WebView (مثل WebIntoApp / KrooT 2027)
-        const dataUri = pendingPdf.doc.output("datauristring");
-        const a = document.createElement("a");
-        a.href = dataUri;
-        a.download = pendingPdf.fileName;
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          document.body.removeChild(a);
-        }, 500);
-        showToast("تم إرسال ملف PDF للتنزيل (تحقق من مجلد التنزيلات)");
-      } catch (e) {
-        try {
-          pendingPdf.doc.save(pendingPdf.fileName);
-          showToast("جاري تنزيل ملف PDF...");
-        } catch (err) {
-          showToast("تعذر التنزيل المباشر داخل التطبيق، جرب زر مشاركة الملف أو واتساب");
+
+      // تجنب تمرير datauristring الطويل لأداة DownloadManager داخل WebView (WebIntoApp) لمنع انهيار التطبيق
+      const ua = navigator.userAgent || "";
+      const isWebView = /; wv\)/i.test(ua) || (ua.includes("Android") && !ua.includes("Chrome/")) || ua.includes("WebIntoApp");
+
+      if (isWebView) {
+        // داخل WebView: نستخدم مشاركة الملف الأصلية إن كانت متاحة، وإلا ننبه المستخدم لفتح الرابط في Chrome
+        if (pendingPdf.file && navigator.canShare && navigator.canShare({ files: [pendingPdf.file] })) {
+          navigator.share({
+            files: [pendingPdf.file],
+            title: pendingPdf.fileName,
+            text: `كروت شبكة GTC Network (${pendingPdf.codes.length} كرت)`
+          }).then(() => {
+            showToast("تم فتح خيارات الحفظ والمشاركة بأمان");
+          }).catch((err) => {
+            if (err && err.name !== "AbortError") {
+              showToast("للتنزيل المباشر بدون إغلاق التطبيق، استخدم زر واتساب أو افتح التطبيق في Chrome");
+            }
+          });
+          return;
         }
+        showToast("تم منع التنزيل المباشر لتجنب إغلاق التطبيق — استخدم زر مشاركة الملف أو واتساب أو افتحه في Chrome");
+        return;
+      }
+
+      // في المتصفحات العادية مثل Chrome: تنزيل طبيعي وآمن عبر jsPDF
+      try {
+        pendingPdf.doc.save(pendingPdf.fileName);
+        showToast("جاري تنزيل ملف PDF إلى مجلد التنزيلات...");
+      } catch (e) {
+        showToast("تعذر التنزيل المباشر، جرب زر مشاركة الملف أو واتساب");
       }
     }
 
