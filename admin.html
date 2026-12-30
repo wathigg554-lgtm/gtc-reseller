@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GtC wathig - لوحة الإدارة</title>
+  <link rel="manifest" href="manifest-admin.json" />
+  <meta name="theme-color" content="#d4af37" />
   <style>
     :root {
       --bg: #0f172a;
@@ -41,6 +43,15 @@
     .status-badge.online { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34, 197, 94, 0.3); }
     .status-badge.offline { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
     .container { max-width: 580px; margin: 0 auto; padding: 14px; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 8px; text-align: center;
+    }
+    .stat-box .val { font-size: 16px; font-weight: 800; color: var(--gold); margin-bottom: 2px; }
+    .stat-box .lbl { font-size: 10px; color: var(--muted); }
     .tabs {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
     }
@@ -77,6 +88,7 @@
     .btn-gold { background: var(--gold); color: #0b1120; }
     .btn-green { background: var(--green); color: #052e16; }
     .btn-blue { background: var(--blue); color: #fff; }
+    .btn-amber { background: var(--amber); color: #0b1120; }
     .btn-whatsapp { background: var(--whatsapp); color: #052e16; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: var(--red); }
@@ -91,6 +103,7 @@
     }
     .list-item.low-stock { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
     .list-item.out-stock { border-color: var(--red); background: rgba(239, 68, 68, 0.08); }
+    .list-item.frozen { border-color: #64748b; opacity: 0.78; background: rgba(100, 116, 139, 0.1); }
     .list-item h4 { font-size: 14px; margin-bottom: 4px; }
     .list-item p { font-size: 12px; color: var(--muted); }
     .badge {
@@ -99,6 +112,7 @@
     .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
     .badge-amber { background: rgba(245,158,11,0.18); color: #fbbf24; }
     .badge-red { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .badge-gray { background: rgba(148,163,184,0.2); color: #cbd5e1; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .hidden { display: none !important; }
     .import-box {
@@ -162,6 +176,16 @@
       padding: 6px; text-align: center; font-family: monospace; font-size: 13px; font-weight: 700;
       color: var(--gold); user-select: all;
     }
+    .filter-pills {
+      display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #0f172a; border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--gold); color: #0b1120; border-color: var(--gold);
+    }
   </style>
 </head>
 <body>
@@ -169,7 +193,7 @@
 <header>
   <div class="brand">
     <h1>GtC wathig</h1>
-    <span>لوحة الإدارة الشاملة • v4.1</span>
+    <span>لوحة الإدارة الشاملة • v5</span>
   </div>
   <div id="connStatus" class="status-badge">جاري الاتصال...</div>
 </header>
@@ -188,6 +212,22 @@
 
   <!-- المحتوى الرئيسي -->
   <div id="adminApp" class="hidden">
+    <!-- ملخص المبيعات والإحصائيات -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="val" id="statTodayCards">0</div>
+        <div class="lbl">كروت مسحوبة اليوم</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statTodayTopup" style="color:var(--green);">0</div>
+        <div class="lbl">شحن اليوم (ج.س)</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statTotalStock" style="color:var(--blue);">0</div>
+        <div class="lbl">إجمالي المخزون</div>
+      </div>
+    </div>
+
     <div class="tabs">
       <div class="tab active" onclick="switchTab('upload', this)">الكروت</div>
       <div class="tab" onclick="switchTab('resellers', this)">الموزعين</div>
@@ -225,7 +265,13 @@
         <textarea id="codesInput" placeholder="12345678&#10;87654321&#10;11223344" oninput="updateReadyCount()"></textarea>
         <div style="font-size:12px;color:var(--muted);margin-top:6px;">
           عدد الكروت الجاهزة: <strong id="readyCount" style="color:var(--gold);">0</strong>
+          <span id="dupWarning" style="color:#fbbf24;margin-right:8px;"></span>
         </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="preventDupCheck" checked />
+          <span>منع تكرار الكروت تلقائياً (فحص المخزون والسجلات)</span>
+        </label>
 
         <button type="button" id="saveBtn" class="btn btn-green" onclick="uploadInChunks()">+ حفظ الكروت في المخزون السحابي</button>
 
@@ -284,7 +330,15 @@
       <div class="card">
         <div class="card-title">
           <span>🗂️ سجل سحوبات الموزعين (دفعات بالتاريخ)</span>
-          <button type="button" class="copy-pill" onclick="refreshData()">تحديث ↻</button>
+          <div class="actions">
+            <button type="button" class="copy-pill" onclick="archiveOldHistories()">أرشفة +30 يوم</button>
+            <button type="button" class="copy-pill" onclick="refreshData()">تحديث ↻</button>
+          </div>
+        </div>
+        <div class="filter-pills">
+          <div class="filter-pill active" onclick="setHistDateFilter('all', this)">الكل</div>
+          <div class="filter-pill" onclick="setHistDateFilter('today', this)">اليوم</div>
+          <div class="filter-pill" onclick="setHistDateFilter('7d', this)">آخر 7 أيام</div>
         </div>
         <input type="text" id="resHistSearch" placeholder="ابحث باسم الموزع أو الباقة أو رقم الكرت..." oninput="renderResellerHistories()" style="margin-bottom:12px;" />
         <div id="resellerHistoriesList">جاري تحميل السجلات...</div>
@@ -326,7 +380,7 @@
       </div>
     </div>
 
-    <!-- تبويب: أدوات البحث والتحديث والأمان -->
+    <!-- تبويب: أدوات البحث والتحديث والنسخ الاحتياطي والأمان -->
     <div id="tab-tools" class="hidden">
       <!-- البحث عن كرت -->
       <div class="card">
@@ -334,6 +388,15 @@
         <input type="text" id="searchCodeInput" placeholder="أدخل رقم الكرت للبحث..." />
         <button type="button" class="btn btn-blue" onclick="searchVoucherCode()">بحث</button>
         <div id="searchResult" class="search-result hidden"></div>
+      </div>
+
+      <!-- النسخ الاحتياطي والاستعادة -->
+      <div class="card">
+        <div class="card-title">💾 النسخ الاحتياطي (JSON Backup)</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">احفظ نسخة كاملة من بيانات الموزعين والباقات والمخزون والسجلات على هاتفك، أو استعدها عند الحاجة.</p>
+        <button type="button" class="btn btn-green" onclick="downloadJsonBackup()">⬇️ تنزيل نسخة احتياطية كاملة</button>
+        <label style="margin-top:12px;">استعادة من ملف نسخة احتياطية (.json)</label>
+        <input type="file" id="restoreBackupFile" accept=".json" onchange="restoreJsonBackup(this)" />
       </div>
 
       <!-- إدارة تحديث تطبيق الموزعين -->
@@ -374,6 +437,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script>
   const firebaseConfig = {
@@ -383,7 +447,6 @@
 
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
-  db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
   const stateRef = db.collection("gtc_system").doc("main_state");
 
   let cloudState = {
@@ -400,12 +463,13 @@
   };
 
   let isUnlocked = sessionStorage.getItem("gtc_admin_unlocked") === "1";
+  let histDateFilter = "all";
 
   function showToast(msg) {
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.classList.remove("hidden");
-    setTimeout(() => t.classList.add("hidden"), 3000);
+    setTimeout(() => t.classList.add("hidden"), 3200);
   }
 
   function showError(msg) {
@@ -473,6 +537,55 @@
     if (name === "resellers") renderResellerHistories();
   }
 
+  function setHistDateFilter(mode, btn) {
+    histDateFilter = mode;
+    document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderResellerHistories();
+  }
+
+  function parseBatchDate(batch) {
+    if (batch.timestamp) {
+      const d = new Date(batch.timestamp);
+      if (!isNaN(d.getTime())) return d;
+    }
+    if (batch.time) {
+      const d = new Date(batch.time);
+      if (!isNaN(d.getTime())) return d;
+    }
+    return null;
+  }
+
+  function isTodayStr(timeStr) {
+    if (!timeStr) return false;
+    const todayAr = new Date().toLocaleDateString("ar-SD");
+    const todayEn = new Date().toLocaleDateString("en-US");
+    const todayIso = new Date().toISOString().slice(0, 10);
+    return timeStr.includes(todayAr) || timeStr.includes(todayEn) || timeStr.includes(todayIso);
+  }
+
+  function matchesDateFilter(batch) {
+    if (histDateFilter === "all") return true;
+    const timeStr = String(batch.time || "");
+    if (histDateFilter === "today") {
+      if (isTodayStr(timeStr)) return true;
+      const d = parseBatchDate(batch);
+      if (d) {
+        const now = new Date();
+        return d.toDateString() === now.toDateString();
+      }
+      return false;
+    }
+    if (histDateFilter === "7d") {
+      const d = parseBatchDate(batch);
+      if (d) {
+        return (Date.now() - d.getTime()) <= 7 * 24 * 60 * 60 * 1000;
+      }
+      return true;
+    }
+    return true;
+  }
+
   function syncCloudData(data) {
     cloudState = {
       resellers: Array.isArray(data.resellers) ? data.resellers : [],
@@ -524,6 +637,101 @@
     window.open(`https://wa.me/?text=${msg}`, "_blank");
   }
 
+  function saveHistBatchPDF(resName, pkgName, timeStr, codes) {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      return showToast("مكتبة PDF لم تتحمل، تأكد من الاتصال بالإنترنت");
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    doc.setFontSize(16);
+    doc.text("GTC Network - Vouchers Batch", 105, 16, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(`Reseller: ${resName}  |  Count: ${codes.length}`, 105, 24, { align: "center" });
+    doc.text(`Date: ${timeStr}`, 105, 30, { align: "center" });
+
+    const cols = 3;
+    const cellW = 58;
+    const cellH = 18;
+    const startX = 14;
+    let y = 38;
+
+    codes.forEach((code, idx) => {
+      const col = idx % cols;
+      const x = startX + col * (cellW + 4);
+      if (col === 0 && idx > 0) y += cellH + 4;
+      if (y + cellH > 285) {
+        doc.addPage();
+        y = 18;
+      }
+      doc.setDrawColor(212, 175, 55);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(x, y, cellW, cellH, 2, 2);
+      doc.setFontSize(13);
+      doc.text(String(code), x + cellW / 2, y + 11, { align: "center" });
+    });
+
+    const filename = `GTC_Batch_${codes.length}_${Date.now()}.pdf`;
+    doc.save(filename);
+    showToast("تم تنزيل ملف PDF بنجاح");
+  }
+
+  async function archiveOldHistories() {
+    if (!confirm("هل تريد حذف السجلات الأقدم من 30 يوماً لتخفيف حجم قاعدة البيانات؟ يُفضّل تنزيل نسخة احتياطية أولاً من تبويب أدوات.")) return;
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const histories = cloudState.resellerHistories || {};
+    const updated = {};
+    let removed = 0;
+
+    Object.keys(histories).forEach(rid => {
+      const arr = Array.isArray(histories[rid]) ? histories[rid] : [];
+      const kept = arr.filter(b => {
+        const d = parseBatchDate(b);
+        if (!d) return true;
+        const ok = d.getTime() >= cutoff;
+        if (!ok) removed++;
+        return ok;
+      });
+      updated[rid] = kept;
+    });
+
+    if (removed === 0) return showToast("لا توجد سجلات أقدم من 30 يوماً");
+    try {
+      await stateRef.update({ resellerHistories: updated });
+      showToast(`تم تنظيف ${removed} دفعة قديمة بنجاح`);
+    } catch (err) {
+      showError(err.message || err);
+    }
+  }
+
+  function renderStats() {
+    let todayCards = 0;
+    const histories = cloudState.resellerHistories || {};
+    Object.values(histories).forEach(arr => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(b => {
+        if (isTodayStr(String(b.time || ""))) {
+          todayCards += Array.isArray(b.codes) ? b.codes.length : 0;
+        }
+      });
+    });
+
+    let todayTopup = 0;
+    cloudState.topupLogs.forEach(l => {
+      if (isTodayStr(String(l.time || "")) && Number(l.amount) > 0) {
+        todayTopup += Number(l.amount || 0);
+      }
+    });
+
+    let totalStock = 0;
+    cloudState.batches.forEach(b => {
+      totalStock += Array.isArray(b.codes) ? b.codes.length : 0;
+    });
+
+    document.getElementById("statTodayCards").textContent = todayCards.toLocaleString("en-US");
+    document.getElementById("statTodayTopup").textContent = todayTopup.toLocaleString("en-US");
+    document.getElementById("statTotalStock").textContent = totalStock.toLocaleString("en-US");
+  }
+
   function renderResellerHistories() {
     const container = document.getElementById("resellerHistoriesList");
     if (!container) return;
@@ -543,6 +751,7 @@
       const rNameLower = String(r.name || "").toLowerCase();
 
       const filteredBatches = rHistAll.filter(batch => {
+        if (!matchesDateFilter(batch)) return false;
         if (!query) return true;
         if (rNameLower.includes(query)) return true;
         const pkgMatch = String(batch.pkgName || "").toLowerCase().includes(query);
@@ -552,7 +761,7 @@
         return pkgMatch || timeMatch || codeMatch;
       });
 
-      if (query && filteredBatches.length === 0 && !rNameLower.includes(query)) {
+      if ((query || histDateFilter !== "all") && filteredBatches.length === 0 && !rNameLower.includes(query)) {
         return;
       }
 
@@ -560,7 +769,7 @@
       const safeResName = String(r.name || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
 
       const batchesHtml = filteredBatches.length === 0
-        ? `<p style="color:#94a3b8;font-size:12px;margin-top:8px;">لا توجد سحوبات مسجلة لهذا الموزع بعد.</p>`
+        ? `<p style="color:#94a3b8;font-size:12px;margin-top:8px;">لا توجد سحوبات مطابقة لهذا الموزع.</p>`
         : filteredBatches.map(batch => {
             const codes = Array.isArray(batch.codes) ? batch.codes : [];
             const pkgName = batch.pkgName || "باقة";
@@ -579,6 +788,7 @@
                 </div>
                 <div class="actions">
                   <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick='copyPlainText(${codesJson}.join("\\n"))'>نسخ الكل</button>
+                  <button type="button" class="btn btn-blue btn-sm" style="flex:1;" onclick='saveHistBatchPDF("${safeResName}", "${safePkg}", "${safeTime}", ${codesJson})'>حفظ PDF</button>
                   <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick='shareHistBatchWA("${safeResName}", "${safePkg}", "${safeTime}", ${codesJson})'>واتساب</button>
                 </div>
               </div>
@@ -598,11 +808,12 @@
 
     container.innerHTML = htmlParts.length
       ? htmlParts.join("")
-      : `<p style="color:#94a3b8;font-size:13px;">لا توجد نتائج مطابقة للبحث.</p>`;
+      : `<p style="color:#94a3b8;font-size:13px;">لا توجد نتائج مطابقة.</p>`;
   }
 
   function renderAll() {
     applyLockUI();
+    renderStats();
 
     const sel = document.getElementById("uploadPkgSelect");
     const prevVal = sel.value;
@@ -649,18 +860,22 @@
     if (!cloudState.resellers.length) {
       rList.innerHTML = `<p style="color:#94a3b8;font-size:13px;">لا يوجد موزعون بعد.</p>`;
     } else {
-      rList.innerHTML = cloudState.resellers.map(r => `
-        <div class="list-item">
+      rList.innerHTML = cloudState.resellers.map(r => {
+        const isFrozen = Boolean(r.frozen);
+        return `
+        <div class="list-item ${isFrozen ? 'frozen' : ''}">
           <div>
-            <h4>${r.name}</h4>
+            <h4>${r.name} ${isFrozen ? '<span class="badge badge-gray">مجمّد</span>' : ''}</h4>
             <p>الرصيد: <strong style="color:#22c55e;">${Number(r.balance || 0).toLocaleString("en-US")} ج.س</strong> | كلمة المرور: ${r.pass}</p>
           </div>
           <div class="actions">
             <button type="button" class="btn btn-green btn-sm" onclick="topUpReseller('${r.id}')">+ شحن</button>
             <button type="button" class="btn btn-blue btn-sm" onclick="editResellerBalance('${r.id}')">تعديل</button>
+            <button type="button" class="btn btn-amber btn-sm" onclick="toggleFreezeReseller('${r.id}')">${isFrozen ? 'تفعيل' : 'تجميد'}</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteReseller('${r.id}')">حذف</button>
           </div>
-        </div>`).join("");
+        </div>`;
+      }).join("");
     }
 
     renderResellerHistories();
@@ -702,9 +917,24 @@
     document.getElementById("resAppLinkPreview").value = appLink;
   }
 
+  function getAllExistingCodesSet() {
+    const s = new Set();
+    cloudState.batches.forEach(b => {
+      if (Array.isArray(b.codes)) b.codes.forEach(c => s.add(String(c).trim()));
+    });
+    Object.values(cloudState.resellerHistories || {}).forEach(arr => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(batch => {
+        if (Array.isArray(batch.codes)) batch.codes.forEach(c => s.add(String(c).trim()));
+      });
+    });
+    return s;
+  }
+
   function updateReadyCount() {
     const lines = document.getElementById("codesInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     document.getElementById("readyCount").textContent = lines.length;
+    document.getElementById("dupWarning").textContent = "";
   }
 
   async function handleFileImport(input) {
@@ -743,8 +973,23 @@
     if (!pkg) return showToast("اختر الباقة أولاً");
 
     const rawCodes = document.getElementById("codesInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    const codes = [...new Set(rawCodes)];
+    let codes = [...new Set(rawCodes)];
     if (!codes.length) return showToast("أدخل أكواد الكروت أولاً");
+
+    const preventDup = document.getElementById("preventDupCheck").checked;
+    let skipped = 0;
+    if (preventDup) {
+      const existing = getAllExistingCodesSet();
+      const filtered = codes.filter(c => !existing.has(c));
+      skipped = codes.length - filtered.length;
+      codes = filtered;
+      if (skipped > 0) {
+        document.getElementById("dupWarning").textContent = `(تم استبعاد ${skipped} كرت مكرر)`;
+      }
+      if (!codes.length) {
+        return showToast(`جميع الكروت (${skipped}) موجودة مسبقاً!`);
+      }
+    }
 
     const chunkSize = Math.max(5, Math.min(100, parseInt(document.getElementById("chunkSize").value, 10) || 25));
     const totalChunks = Math.ceil(codes.length / chunkSize);
@@ -791,7 +1036,8 @@
       document.getElementById("codesInput").value = "";
       document.getElementById("importFile").value = "";
       updateReadyCount();
-      showToast(`✅ تم رفع ${uploaded} كرت بنجاح على ${totalChunks} دفعة!`);
+      const extra = skipped > 0 ? ` (استُبعد ${skipped} مكرر)` : "";
+      showToast(`✅ تم رفع ${uploaded} كرت بنجاح${extra}`);
     } catch (err) {
       showError("توقف الرفع بعد " + uploaded + " كرت: " + (err.message || err));
       showToast("حدث خطأ أثناء الرفع");
@@ -816,7 +1062,7 @@
     const balance = Number(document.getElementById("newResBal").value) || 0;
     if (!name) return showToast("أدخل اسم الموزع");
 
-    const updated = [...cloudState.resellers, { id: Date.now(), name, pass, balance }];
+    const updated = [...cloudState.resellers, { id: Date.now(), name, pass, balance, frozen: false }];
     const logs = [...cloudState.topupLogs];
     if (balance !== 0) {
       logs.unshift({ resellerName: name, amount: balance, time: new Date().toLocaleString("ar-SD") });
@@ -827,6 +1073,19 @@
       document.getElementById("newResPass").value = "";
       document.getElementById("newResBal").value = "0";
       showToast("تمت إضافة الموزع");
+    } catch (err) { showError(err.message || err); }
+  }
+
+  async function toggleFreezeReseller(id) {
+    const r = cloudState.resellers.find(x => String(x.id) === String(id));
+    if (!r) return;
+    const nextFrozen = !Boolean(r.frozen);
+    const updated = cloudState.resellers.map(x =>
+      String(x.id) === String(id) ? { ...x, frozen: nextFrozen } : x
+    );
+    try {
+      await stateRef.update({ resellers: updated });
+      showToast(nextFrozen ? `تم تجميد حساب ${r.name}` : `تم تفعيل حساب ${r.name}`);
     } catch (err) { showError(err.message || err); }
   }
 
@@ -930,7 +1189,54 @@
     if (foundBatch) {
       out.innerHTML = `<span class="badge badge-green">متاح في المخزون</span><br/>الباقة: <strong>${foundBatch.packageName || foundBatch.profile || "-"}</strong>`;
     } else {
-      out.innerHTML = `<span class="badge badge-red">غير موجود في المخزون المتاح</span><br/>قد يكون الكرت قد تم سحبه مسبقاً أو لم تتم إضافته بعد.`;
+      let drawnInfo = "";
+      const histories = cloudState.resellerHistories || {};
+      cloudState.resellers.forEach(r => {
+        const arr = Array.isArray(histories[String(r.id)]) ? histories[String(r.id)] : [];
+        arr.forEach(b => {
+          if (Array.isArray(b.codes) && b.codes.some(c => String(c).trim() === code)) {
+            drawnInfo = `الموزع: <strong>${r.name}</strong><br/>الباقة: <strong>${b.pkgName || "-"}</strong><br/>التاريخ: ${b.time || "-"}`;
+          }
+        });
+      });
+      if (drawnInfo) {
+        out.innerHTML = `<span class="badge badge-amber">تم سحبه مسبقاً</span><br/>${drawnInfo}`;
+      } else {
+        out.innerHTML = `<span class="badge badge-red">غير موجود في المخزون أو السجل</span>`;
+      }
+    }
+  }
+
+  function downloadJsonBackup() {
+    const payload = JSON.stringify(cloudState, null, 2);
+    const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `gtc_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("تم تنزيل النسخة الاحتياطية بنجاح");
+  }
+
+  async function restoreJsonBackup(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (!confirm("هل تريد استعادة البيانات من هذا الملف؟ سيتم استبدال البيانات الحالية في السحابة!")) {
+      input.value = "";
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object") throw new Error("ملف JSON غير صالح");
+      await stateRef.set(parsed, { merge: true });
+      input.value = "";
+      showToast("✅ تمت استعادة النسخة الاحتياطية بنجاح");
+    } catch (err) {
+      showError("فشل استعادة النسخة الاحتياطية: " + (err.message || err));
     }
   }
 
